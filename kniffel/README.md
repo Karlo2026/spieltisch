@@ -12,10 +12,12 @@ App für das Würfelspiel Kniffel, gebaut nach dem Vorbild von
 
 ## Stand
 
-- Phase 2 „Engine“ ist abgeschlossen: Regeln, Zettel, Wertung und Spielablauf, siehe
+- Phase 3 „Bots“ ist abgeschlossen: Zufall, Gierig, RuleBot, Profile und der Runner `playGame`
+  ([ADR 0003](docs/adr/0003-bots.md)).
+- Phase 2 „Engine“: Regeln, Zettel, Wertung und Spielablauf, siehe
   [Regeln](docs/regeln.md) und [ADR 0002](docs/adr/0002-engine-design.md).
 - Phase 1 „Monorepo und Werkzeuge“ ([ADR 0001](docs/adr/0001-monorepo-und-werkzeuge.md)).
-- Die App zeigt erst den Titel; `bots`, `sim` und `lab` sind noch leer.
+- Die App zeigt erst den Titel; `sim` und `lab` haben noch keinen Code.
 
 ## Engine in Kürze
 
