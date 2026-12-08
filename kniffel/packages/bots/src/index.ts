@@ -5,6 +5,7 @@ export { createRater, type Rated } from './optimal/rate.ts';
 export { solveValues } from './optimal/solve.ts';
 export { decodeTable, encodeValues, type ValueTable } from './optimal/table.ts';
 export { botFromProfile, parseProfile, type BotProfile } from './profile.ts';
+export { parseProfileFile, type Level, type ProfileFile } from './profile-file.ts';
 export { randomBot } from './random-bot.ts';
 export { createRuleBot } from './rule-bot.ts';
 export type { RuleParams } from './rule-params.ts';

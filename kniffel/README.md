@@ -12,7 +12,9 @@ App für das Würfelspiel Kniffel, gebaut nach dem Vorbild von
 
 ## Stand
 
-- Phase 5 „OptimalBot“ ist abgeschlossen: berechnete Tabelle (Erwartungswert 245,87), Leiter mit
+- Phase 6 „App“ ist abgeschlossen: offline spielbar mit vier Stufen, Tempo, Animationen, Statistik
+  und Fortsetzen ([ADR 0006](docs/adr/0006-app.md)). Noch nicht veröffentlicht.
+- Phase 5 „OptimalBot“: berechnete Tabelle (Erwartungswert 245,87), Leiter mit
   vier Stufen ([ADR 0005](docs/adr/0005-optimal-bot.md),
   [Strategiebericht](docs/labor/2026-12-08-strategie.md)).
 - Phase 4 „Labor“: `simulate`, `tournament` mit Elo und `tune`, reproduzierbar
@@ -23,7 +25,6 @@ App für das Würfelspiel Kniffel, gebaut nach dem Vorbild von
 - Phase 2 „Engine“: Regeln, Zettel, Wertung und Spielablauf, siehe
   [Regeln](docs/regeln.md) und [ADR 0002](docs/adr/0002-engine-design.md).
 - Phase 1 „Monorepo und Werkzeuge“ ([ADR 0001](docs/adr/0001-monorepo-und-werkzeuge.md)).
-- Die App zeigt erst den Titel.
 
 ## Engine in Kürze
 
@@ -99,6 +100,17 @@ Ergebnisse liegen als `result.json`, `summary.csv` und `report.md` in `packages/
 | `npm run lab -- --help`                               | alle Optionen (`--games`, `--seed`, …) |
 
 Profile liegen in `packages/lab/profiles/`; `zufall` und `gierig` sind eingebaut.
+
+## App aufs iPhone
+
+Jeder Push auf `main` testet, baut und veröffentlicht die App über GitHub Pages
+(`.github/workflows/pages.yml`), Ziel: https://karlo2026.github.io/kniffel/.
+
+1. Auf dem iPhone die Seite in Safari öffnen, Teilen → „Zum Home-Bildschirm“.
+2. Einmal öffnen, solange Netz da ist; danach läuft die App offline.
+
+Am Mac mit Service Worker ansehen:
+`npm run build -w @kniffel/app && npm run preview -w @kniffel/app`.
 
 ## Aufbau
 
