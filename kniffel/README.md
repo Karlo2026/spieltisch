@@ -1,0 +1,80 @@
+# Kniffel
+
+App für das Würfelspiel Kniffel, gebaut nach dem Vorbild von
+[Blanko](https://github.com/karlo2026/blanko). Nur zur privaten Nutzung.
+
+- **App (iPhone, PWA):** allein gegen 1 bis 5 Computergegner, mit festen Stufen und einem
+  dynamischen Modus; nach dem ersten Öffnen offline.
+- **Labor (Mac, Node):** Bots spielen zehntausende Partien, um Strategien zu finden und Stufen zu
+  erzeugen und zu vermessen.
+- **Simulation (optional, auch in der App):** Durchschnitte je Partie, Runde und Feld.
+- **Später:** Online-Mehrspieler über einen Raum-Link.
+
+## Stand
+
+- Phase 1 „Monorepo und Werkzeuge“ ist abgeschlossen
+  ([ADR 0001](docs/adr/0001-monorepo-und-werkzeuge.md)). Die App zeigt erst den Titel; die übrigen
+  Pakete sind noch leer.
+- Die offenen [Regelfragen](docs/regeln.md) sind geklärt.
+
+## Begriffe
+
+- **Partie:** ein ganzes Kniffelspiel, 13 Runden.
+- **Runde:** Jeder Spieler ist einmal am Zug.
+- **Zug:** bis zu drei Würfe, dann ein Feld eintragen.
+- **Sitzung:** mehrere Partien hintereinander, mit Platzierungspunkten auf einem Sitzungszettel.
+
+## Voraussetzungen
+
+- Node.js ≥ 24
+- npm ≥ 10
+
+## Start
+
+```bash
+npm install
+```
+
+```bash
+npm run check
+```
+
+## Befehle
+
+Im Wurzelverzeichnis, jeweils für alle Pakete:
+
+| Befehl                 | Wirkung                                                 |
+| ---------------------- | ------------------------------------------------------- |
+| `npm test`             | Vitest in allen Paketen                                 |
+| `npm run lint`         | ESLint (typgeprüfte, strenge Regeln) in allen Paketen   |
+| `npm run typecheck`    | `tsc` im Strict-Modus in allen Paketen mit Code         |
+| `npm run knip`         | findet ungenutzte Dateien, Exporte und Abhängigkeiten   |
+| `npm run format`       | formatiert alles mit Prettier                           |
+| `npm run format:check` | prüft die Formatierung                                  |
+| `npm run check`        | alles oben Genannte nacheinander, Abschluss jeder Phase |
+
+Nur für die App:
+
+| Befehl                            | Wirkung                       |
+| --------------------------------- | ----------------------------- |
+| `npm run dev -w @kniffel/app`     | Entwicklungsserver mit Vite   |
+| `npm run build -w @kniffel/app`   | statischer Build nach `dist/` |
+| `npm run preview -w @kniffel/app` | Build lokal ansehen           |
+
+## Aufbau
+
+```
+kniffel/
+├─ packages/
+│  ├─ engine/   Würfel, Zettel, Wertung, Spielablauf – keine Abhängigkeiten, nur reine Funktionen
+│  ├─ bots/     Bot-Schnittstelle, Zufall, Gierig, RuleBot, OptimalBot, Profile, Runner
+│  ├─ sim/      Simulieren und Auswerten – rein, läuft in Node und im Browser
+│  ├─ lab/      Kommandozeile zum Simulieren auf dem Mac (Node, Worker-Threads)
+│  └─ app/      PWA fürs iPhone (Vite + React)
+└─ docs/        Regeln, Architekturentscheidungen, Laborberichte
+```
+
+`protocol/` und `server/` kommen mit der Mehrspieler-Phase dazu.
+
+Abhängigkeiten zeigen nur nach innen: `app → sim → bots → engine`, `lab → sim → bots → engine` und
+später `server → protocol → bots → engine`.
