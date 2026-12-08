@@ -13,7 +13,8 @@ App für das Würfelspiel Kniffel, gebaut nach dem Vorbild von
 ## Stand
 
 - Phase 6 „App“ ist abgeschlossen: offline spielbar mit vier Stufen, Tempo, Animationen, Statistik
-  und Fortsetzen ([ADR 0006](docs/adr/0006-app.md)). Noch nicht veröffentlicht.
+  und Fortsetzen ([ADR 0006](docs/adr/0006-app.md)).
+- **Veröffentlicht unter https://karlo2026.github.io/kniffel/**
 - Phase 5 „OptimalBot“: berechnete Tabelle (Erwartungswert 245,87), Leiter mit
   vier Stufen ([ADR 0005](docs/adr/0005-optimal-bot.md),
   [Strategiebericht](docs/labor/2026-12-08-strategie.md)).
