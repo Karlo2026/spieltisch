@@ -12,10 +12,24 @@ App für das Würfelspiel Kniffel, gebaut nach dem Vorbild von
 
 ## Stand
 
-- Phase 1 „Monorepo und Werkzeuge“ ist abgeschlossen
-  ([ADR 0001](docs/adr/0001-monorepo-und-werkzeuge.md)). Die App zeigt erst den Titel; die übrigen
-  Pakete sind noch leer.
-- Die offenen [Regelfragen](docs/regeln.md) sind geklärt.
+- Phase 2 „Engine“ ist abgeschlossen: Regeln, Zettel, Wertung und Spielablauf, siehe
+  [Regeln](docs/regeln.md) und [ADR 0002](docs/adr/0002-engine-design.md).
+- Phase 1 „Monorepo und Werkzeuge“ ([ADR 0001](docs/adr/0001-monorepo-und-werkzeuge.md)).
+- Die App zeigt erst den Titel; `bots`, `sim` und `lab` sind noch leer.
+
+## Engine in Kürze
+
+```ts
+import { applyAction, createRng, legalActions, scoreGame, startGame } from '@kniffel/engine';
+
+const rng = createRng(42);
+let state = startGame({ playerCount: 3, starter: 0 }, rng);
+while (state.phase.kind !== 'gameOver') {
+  const action = legalActions(state)[0]; // hier entscheidet ein Bot oder der Mensch
+  state = applyAction(state, action, rng).state;
+}
+const { ranking, placementPoints } = scoreGame(state);
+```
 
 ## Begriffe
 

@@ -17,7 +17,7 @@ soll streng typisiert, getestet und frei von totem Code sein. Vorbild ist das Bl
 - **TypeScript 6.0:** typescript-eslint unterstützt TypeScript 7 noch nicht.
 - **Neues Paket `sim`:** Simulieren und Auswerten liegt getrennt vom Labor, weil die App dieselbe
   Rechnung im Browser braucht. Gleicher Seed muss an beiden Orten dieselben Zahlen liefern.
-- **Noch leere Pakete** (`engine`, `bots`, `sim`, `lab`) haben weder `exports` noch `typecheck` und laufen mit
+- **Noch leere Pakete** (in Phase 1 `engine`, `bots`, `sim`, `lab`) haben weder `exports` noch `typecheck` und laufen mit
   `--passWithNoTests` bzw. `--no-error-on-unmatched-pattern`. Die Schalter fallen weg, sobald dort
   Code liegt. Abhängigkeiten zwischen den Paketen werden erst eingetragen, wenn sie genutzt werden.
 - **Später:** `protocol` und `server` in der Mehrspieler-Phase; PWA, Schriften und der
