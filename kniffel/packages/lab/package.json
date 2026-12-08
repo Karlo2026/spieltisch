@@ -4,7 +4,17 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "vitest run --passWithNoTests",
-    "lint": "eslint . --no-error-on-unmatched-pattern"
+    "start": "node src/main.ts",
+    "test": "vitest run --testTimeout=60000",
+    "lint": "eslint .",
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@kniffel/bots": "*",
+    "@kniffel/engine": "*",
+    "@kniffel/sim": "*"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.2"
   }
 }

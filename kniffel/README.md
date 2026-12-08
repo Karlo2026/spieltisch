@@ -12,12 +12,15 @@ App für das Würfelspiel Kniffel, gebaut nach dem Vorbild von
 
 ## Stand
 
-- Phase 3 „Bots“ ist abgeschlossen: Zufall, Gierig, RuleBot, Profile und der Runner `playGame`
+- Phase 4 „Labor“ ist abgeschlossen: `simulate`, `tournament` mit Elo und `tune`, reproduzierbar
+  über mehrere Worker ([ADR 0004](docs/adr/0004-labor.md),
+  [erste Messung](docs/labor/2026-12-08-erste-messung.md)).
+- Phase 3 „Bots“: Zufall, Gierig, RuleBot, Profile und der Runner `playGame`
   ([ADR 0003](docs/adr/0003-bots.md)).
 - Phase 2 „Engine“: Regeln, Zettel, Wertung und Spielablauf, siehe
   [Regeln](docs/regeln.md) und [ADR 0002](docs/adr/0002-engine-design.md).
 - Phase 1 „Monorepo und Werkzeuge“ ([ADR 0001](docs/adr/0001-monorepo-und-werkzeuge.md)).
-- Die App zeigt erst den Titel; `sim` und `lab` haben noch keinen Code.
+- Die App zeigt erst den Titel.
 
 ## Engine in Kürze
 
@@ -76,6 +79,19 @@ Nur für die App:
 | `npm run dev -w @kniffel/app`     | Entwicklungsserver mit Vite   |
 | `npm run build -w @kniffel/app`   | statischer Build nach `dist/` |
 | `npm run preview -w @kniffel/app` | Build lokal ansehen           |
+
+## Labor
+
+Ergebnisse liegen als `result.json`, `summary.csv` und `report.md` in `packages/lab/results/`.
+
+| Befehl                                                | Wirkung                                |
+| ----------------------------------------------------- | -------------------------------------- |
+| `npm run lab -- simulate --seats basis-getunt,gierig` | feste Besetzung, Statistik je Profil   |
+| `npm run lab -- tournament --profiles basis,gierig`   | wechselnde Besetzung, Elo je Profil    |
+| `npm run lab -- tune --profile basis --save`          | sucht bessere RuleBot-Parameter        |
+| `npm run lab -- --help`                               | alle Optionen (`--games`, `--seed`, …) |
+
+Profile liegen in `packages/lab/profiles/`; `zufall` und `gierig` sind eingebaut.
 
 ## Aufbau
 

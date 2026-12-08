@@ -19,7 +19,8 @@
     "knip": "knip",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "npm run typecheck && npm run lint && npm run format:check && npm test && npm run knip"
+    "check": "npm run typecheck && npm run lint && npm run format:check && npm test && npm run knip",
+    "lab": "node packages/lab/src/main.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

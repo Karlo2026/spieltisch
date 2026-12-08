@@ -1,8 +1,22 @@
-import { applyAction, legalActions, type GameState, type Rng } from '@kniffel/engine';
+import {
+  applyAction,
+  legalActions,
+  type GameEvent,
+  type GameState,
+  type Rng,
+} from '@kniffel/engine';
 import type { Bot } from './bot.ts';
 
-/** Spielt eine Partie mit Bots zu Ende; `bots[i]` sitzt auf Platz i. */
-export function playGame(start: GameState, bots: readonly Bot[], rng: Rng): GameState {
+/**
+ * Spielt eine Partie mit Bots zu Ende; `bots[i]` sitzt auf Platz i.
+ * `observe` sieht nach jeder Aktion die Ereignisse und den neuen Stand (für die Statistik).
+ */
+export function playGame(
+  start: GameState,
+  bots: readonly Bot[],
+  rng: Rng,
+  observe?: (events: readonly GameEvent[], state: GameState) => void,
+): GameState {
   let state = start;
   while (state.phase.kind !== 'gameOver') {
     const bot = bots[state.current];
@@ -10,7 +24,9 @@ export function playGame(start: GameState, bots: readonly Bot[], rng: Rng): Game
       throw new Error(`Kein Bot auf Platz ${String(state.current)}`);
     }
     const action = bot.chooseAction(state, legalActions(state), rng);
-    state = applyAction(state, action, rng).state;
+    const result = applyAction(state, action, rng);
+    state = result.state;
+    observe?.(result.events, state);
   }
   return state;
 }
