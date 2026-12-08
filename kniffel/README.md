@@ -12,7 +12,10 @@ App für das Würfelspiel Kniffel, gebaut nach dem Vorbild von
 
 ## Stand
 
-- Phase 4 „Labor“ ist abgeschlossen: `simulate`, `tournament` mit Elo und `tune`, reproduzierbar
+- Phase 5 „OptimalBot“ ist abgeschlossen: berechnete Tabelle (Erwartungswert 245,87), Leiter mit
+  vier Stufen ([ADR 0005](docs/adr/0005-optimal-bot.md),
+  [Strategiebericht](docs/labor/2026-12-08-strategie.md)).
+- Phase 4 „Labor“: `simulate`, `tournament` mit Elo und `tune`, reproduzierbar
   über mehrere Worker ([ADR 0004](docs/adr/0004-labor.md),
   [erste Messung](docs/labor/2026-12-08-erste-messung.md)).
 - Phase 3 „Bots“: Zufall, Gierig, RuleBot, Profile und der Runner `playGame`
@@ -89,6 +92,10 @@ Ergebnisse liegen als `result.json`, `summary.csv` und `report.md` in `packages/
 | `npm run lab -- simulate --seats basis-getunt,gierig` | feste Besetzung, Statistik je Profil   |
 | `npm run lab -- tournament --profiles basis,gierig`   | wechselnde Besetzung, Elo je Profil    |
 | `npm run lab -- tune --profile basis --save`          | sucht bessere RuleBot-Parameter        |
+| `npm run lab -- solve`                                | Tabelle für den OptimalBot             |
+| `npm run lab -- ladder`                               | Leiter aus dem OptimalBot              |
+| `npm run lab -- export`                               | Stufen vermessen, `profiles.json`      |
+| `npm run lab -- analyze --profile basis-getunt`       | wo Punkte verloren gehen               |
 | `npm run lab -- --help`                               | alle Optionen (`--games`, `--seed`, …) |
 
 Profile liegen in `packages/lab/profiles/`; `zufall` und `gierig` sind eingebaut.

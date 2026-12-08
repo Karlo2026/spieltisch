@@ -1,0 +1,9 @@
+{
+  "id": "optimal",
+  "name": "Optimal",
+  "type": "optimal",
+  "mistakeRate": 0,
+  "temperature": 0,
+  "preferences": {},
+  "rating": null
+}

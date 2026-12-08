@@ -1,3 +1,4 @@
+import type { ValueTable } from '@kniffel/bots';
 import { chooseFirstStarter, createRng } from '@kniffel/engine';
 import { botFor, type Entrant } from './entrant.ts';
 import { playerCountOf, seatsForGame, type SeatPlan } from './line-up.ts';
@@ -15,11 +16,14 @@ export interface ChunkTask {
   readonly seed: number;
 }
 
-/** Spielt die Partien eines Pakets; das Ergebnis hängt nur vom Paket ab. */
-export function runChunk(task: ChunkTask): Tally {
+/**
+ * Spielt die Partien eines Pakets; das Ergebnis hängt nur vom Paket ab. Die Tabelle für den
+ * OptimalBot reicht der Aufrufer herein, damit nicht jedes Paket 1 MB mitschleppt.
+ */
+export function runChunk(task: ChunkTask, table: ValueTable | null = null): Tally {
   const rng = createRng(task.seed);
   const playerCount = playerCountOf(task.plan);
-  const bots = task.entrants.map(botFor);
+  const bots = task.entrants.map((entrant) => botFor(entrant, table));
   const tally = emptyTally(task.entrants.length);
   const first = chooseFirstStarter(playerCount, rng);
   for (let game = 0; game < task.games; game++) {

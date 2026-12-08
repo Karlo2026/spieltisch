@@ -1,4 +1,11 @@
-import { botFromProfile, greedyBot, randomBot, type Bot, type BotProfile } from '@kniffel/bots';
+import {
+  botFromProfile,
+  greedyBot,
+  randomBot,
+  type Bot,
+  type BotProfile,
+  type ValueTable,
+} from '@kniffel/bots';
 
 /**
  * Teilnehmer einer Simulation: ein Profil oder ein fest eingebauter Bot.
@@ -18,6 +25,6 @@ export function builtinEntrant(id: string): Entrant | null {
   return found === undefined ? null : { kind: 'builtin', id: found };
 }
 
-export function botFor(entrant: Entrant): Bot {
-  return entrant.kind === 'builtin' ? BUILTIN[entrant.id] : botFromProfile(entrant.profile);
+export function botFor(entrant: Entrant, table: ValueTable | null): Bot {
+  return entrant.kind === 'builtin' ? BUILTIN[entrant.id] : botFromProfile(entrant.profile, table);
 }

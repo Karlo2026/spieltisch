@@ -1,0 +1,9 @@
+{
+  "id": "leiter-10",
+  "name": "Leiter 10",
+  "mistakeRate": 0,
+  "rating": null,
+  "type": "optimal",
+  "temperature": 0,
+  "preferences": {}
+}

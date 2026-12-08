@@ -1,6 +1,7 @@
 import { availableParallelism } from 'node:os';
 import { Worker } from 'node:worker_threads';
 import { runChunk, type ChunkTask, type Run, type RunResult, type Tally } from '@kniffel/sim';
+import { loadTable } from './table-file.ts';
 
 export const DEFAULT_WORKERS = availableParallelism();
 
@@ -54,7 +55,8 @@ function drainQueue(
 export async function execute(run: Run, workers: number): Promise<RunResult> {
   const { tasks } = run;
   if (workers <= 1) {
-    return run.finish(tasks.map(runChunk));
+    const table = loadTable();
+    return run.finish(tasks.map((task) => runChunk(task, table)));
   }
   const results: Tally[] = [];
   let cursor = 0;

@@ -4,6 +4,8 @@ import { simulation } from '@kniffel/sim';
 import { execute } from './parallel.ts';
 import { mutateParams } from './param-space.ts';
 
+export type RuleProfile = Extract<BotProfile, { type: 'rule' }>;
+
 export interface TuneOptions {
   readonly generations: number;
   /** Kandidaten pro Generation. */
@@ -25,8 +27,8 @@ interface Generation {
 }
 
 export interface TuneResult {
-  readonly start: BotProfile;
-  readonly tuned: BotProfile;
+  readonly start: RuleProfile;
+  readonly tuned: RuleProfile;
   readonly history: readonly Generation[];
 }
 
@@ -34,7 +36,7 @@ export interface TuneResult {
 const SIGNIFICANCE = 2;
 
 /** Ø Endsumme allein am Tisch: Gegner ändern am Spiel des RuleBot nichts. */
-async function measure(profile: BotProfile, games: number, seed: number, workers: number) {
+async function measure(profile: RuleProfile, games: number, seed: number, workers: number) {
   const run = simulation([{ kind: 'profile', id: profile.id, profile }], games, seed);
   const [entrant] = (await execute(run, workers)).entrants;
   if (entrant === undefined) throw new Error('Messung ohne Ergebnis');
@@ -46,7 +48,7 @@ async function measure(profile: BotProfile, games: number, seed: number, workers
  * gegen den Champion an; nur der Beste wird auf frischen Seeds nachgemessen und bei signifikantem
  * Vorsprung neuer Champion. So setzt sich keiner durch, der nur Glück hatte.
  */
-export async function tune(start: BotProfile, options: TuneOptions): Promise<TuneResult> {
+export async function tune(start: RuleProfile, options: TuneOptions): Promise<TuneResult> {
   const { games, workers } = options;
   const rng = createRng(options.seed);
   let champion = start;

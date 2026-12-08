@@ -1,0 +1,12 @@
+{
+  "id": "leiter-06",
+  "name": "Leiter 06",
+  "mistakeRate": 0.01,
+  "rating": null,
+  "type": "optimal",
+  "temperature": 1.296,
+  "preferences": {
+    "chance": 4.333,
+    "threeOfAKind": 1.444
+  }
+}

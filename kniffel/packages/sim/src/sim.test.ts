@@ -16,7 +16,7 @@ const builtin = (id: string): Entrant => {
 };
 const random = builtin('zufall');
 const greedy = builtin('gierig');
-const compute = (run: Run) => run.finish(run.tasks.map(runChunk));
+const compute = (run: Run) => run.finish(run.tasks.map((task) => runChunk(task)));
 const sum = (values: readonly number[]) => values.reduce((a, b) => a + b, 0);
 
 describe('Pakete', () => {
