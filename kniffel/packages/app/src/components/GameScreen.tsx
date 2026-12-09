@@ -1,7 +1,9 @@
 import { CATEGORIES, ROLLS_PER_TURN, type Rng } from '@kniffel/engine';
 import type { ChooseAction } from '../session/bot-client.ts';
 import { canHold, mainButton, openEntries, tapDie, tapField } from '../session/interaction.ts';
-import { HUMAN, nextGame, type Match } from '../session/match.ts';
+import { HUMAN, type Match } from '../session/match.ts';
+import type { PlayerRating } from '../session/rating.ts';
+import { signed } from '../session/texts.ts';
 import type { Tempo } from '../session/tempo.ts';
 import { useTurns } from '../session/use-turns.ts';
 import { Block } from './Block.tsx';
@@ -12,10 +14,14 @@ interface GameScreenProps {
   readonly match: Match;
   readonly rng: Rng;
   readonly tempo: Tempo;
+  readonly rating: PlayerRating;
+  /** Gegner der nächsten Partie; nur im dynamischen Modus gesetzt. */
+  readonly nextOpponent: number | null;
   readonly paused: boolean;
   readonly choose: ChooseAction;
   readonly onChange: (match: Match) => void;
   readonly onMenu: () => void;
+  readonly onNext: () => void;
 }
 
 function round(match: Match): number {
@@ -24,7 +30,14 @@ function round(match: Match): number {
   return Math.min(CATEGORIES.length, filled + 1);
 }
 
-export function GameScreen({ match, onMenu, ...options }: GameScreenProps) {
+export function GameScreen({
+  match,
+  rating,
+  nextOpponent,
+  onMenu,
+  onNext,
+  ...options
+}: GameScreenProps) {
   const { selection, setSelection, rolling, botHeld, status, fresh, commit } = useTurns({
     match,
     ...options,
@@ -50,6 +63,7 @@ export function GameScreen({ match, onMenu, ...options }: GameScreenProps) {
         <span className="round">
           Runde {round(match)}/{CATEGORIES.length}
         </span>
+        <span className="strength">Stärke {Math.round(rating.rating)}</span>
         <button type="button" className="text-button" onClick={onMenu}>
           Menü
         </button>
@@ -69,9 +83,8 @@ export function GameScreen({ match, onMenu, ...options }: GameScreenProps) {
       {match.result !== null && !busy ? (
         <GameEnd
           match={match}
-          onNext={() => {
-            options.onChange(nextGame(match, options.rng));
-          }}
+          note={`Deine Stärke ${String(Math.round(rating.rating))} (${signed(Math.round(match.ratingChange ?? 0))})${nextOpponent === null ? '' : ` · nächste Gegner: ${String(Math.round(nextOpponent))}`}`}
+          onNext={onNext}
         />
       ) : (
         <>

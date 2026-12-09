@@ -4,11 +4,13 @@ import { ScoreSheet } from './ScoreSheet.tsx';
 
 interface GameEndProps {
   readonly match: Match;
+  /** Zeile unter der Tabelle: Änderung der Stärke, im dynamischen Modus die nächsten Gegner. */
+  readonly note: string;
   readonly onNext: () => void;
 }
 
 /** Partieende als Leiste unter dem Block; er rückt zusammen und bleibt ganz sichtbar. */
-export function GameEnd({ match, onNext }: GameEndProps) {
+export function GameEnd({ match, note, onNext }: GameEndProps) {
   const { result, names } = match;
   if (result === null) return null;
   return (
@@ -25,6 +27,7 @@ export function GameEnd({ match, onNext }: GameEndProps) {
           ))}
         </tbody>
       </table>
+      <p className="rating-line">{note}</p>
       <ScoreSheet names={names} totals={match.board.totals} />
       <button type="button" className="main-button primary" onClick={onNext}>
         Nächste Partie

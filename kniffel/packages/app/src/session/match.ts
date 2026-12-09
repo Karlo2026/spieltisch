@@ -14,6 +14,9 @@ import {
   type Scoreboard,
 } from '@kniffel/engine';
 
+/** Statt einer festen Stufe wählt jede Partie die passende Sprosse der Leiter. */
+export const DYNAMIC = 'dynamisch';
+
 /** Der Mensch sitzt immer auf Platz 0, die Bots folgen im Uhrzeigersinn. */
 export const HUMAN = 0;
 export const MAX_BOTS = 5;
@@ -21,7 +24,9 @@ const BOT_NAMES = ['Karl', 'Greta', 'Otto', 'Ilse', 'Bruno'];
 
 /** Eine laufende Sitzung samt aktueller Partie. Reine Daten, damit sie gespeichert werden kann. */
 export interface Match {
+  /** Schlüssel der festen Stufe oder `DYNAMIC`. */
   readonly level: string;
+  /** Die Gegner der laufenden bzw. nächsten Partie; im dynamischen Modus wechseln sie. */
   readonly profile: BotProfile;
   readonly names: readonly string[];
   readonly board: Scoreboard;
@@ -30,18 +35,21 @@ export interface Match {
   readonly myRounds: readonly number[];
   /** Wertung, sobald die Partie vorbei ist. */
   readonly result: GameScore | null;
+  /** Änderung der Spielerstärke durch die beendete Partie. */
+  readonly ratingChange: number | null;
 }
 
 export function createMatch(level: string, profile: BotProfile, bots: number, rng: Rng): Match {
   const names = ['Du', ...BOT_NAMES.slice(0, bots)];
   const board = newScoreboard(names.length, rng);
   const state = startGame({ playerCount: names.length, starter: board.starter }, rng);
-  return { level, profile, names, board, state, myRounds: [], result: null };
+  return { level, profile, names, board, state, myRounds: [], result: null, ratingChange: null };
 }
 
-export function nextGame(match: Match, rng: Rng): Match {
+/** Die nächste Partie; `profile` sind die Gegner, im dynamischen Modus neu gewählt. */
+export function nextGame(match: Match, profile: BotProfile, rng: Rng): Match {
   const state = startGame({ playerCount: match.names.length, starter: match.board.starter }, rng);
-  return { ...match, state, myRounds: [], result: null };
+  return { ...match, profile, state, myRounds: [], result: null, ratingChange: null };
 }
 
 const myTotal = (state: GameState): number => {
@@ -78,5 +86,5 @@ export function parseMatch(data: unknown): Match | null {
     match.board?.totals.length === players &&
     match.state?.sheets.length === players &&
     match.result !== undefined;
-  return usable ? (match as Match) : null;
+  return usable ? ({ ratingChange: null, ...match } as Match) : null;
 }

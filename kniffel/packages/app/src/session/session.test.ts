@@ -81,7 +81,7 @@ describe('Sitzung', () => {
     const done = finish(fresh());
     expect(done.myRounds).toHaveLength(13);
     expect(done.board.totals).toEqual(done.result?.placementPoints);
-    const next = nextGame(done, createRng(2));
+    const next = nextGame(done, profile, createRng(2));
     expect(next.result).toBeNull();
     expect(next.state.current).not.toBe(fresh().state.starter);
   });
@@ -89,6 +89,9 @@ describe('Sitzung', () => {
   it('übersteht das Speichern und verwirft Unbrauchbares', () => {
     const match = fresh(2);
     expect(parseMatch(JSON.parse(JSON.stringify(match)))).toEqual(match);
+    const old = JSON.parse(JSON.stringify(match)) as Record<string, unknown>;
+    delete old.ratingChange;
+    expect(parseMatch(old)?.ratingChange).toBeNull();
     expect(parseMatch(null)).toBeNull();
     expect(parseMatch({ names: ['Du'] })).toBeNull();
   });

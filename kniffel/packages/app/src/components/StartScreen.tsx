@@ -1,15 +1,19 @@
 import { useState } from 'react';
 import type { Level } from '@kniffel/bots';
 import { MAX_BOTS } from '../session/match.ts';
+import { nearestLevel } from '../session/rating.ts';
 import type { Tempo } from '../session/tempo.ts';
 import { Choices } from './Choices.tsx';
 import { TempoChoice } from './TempoChoice.tsx';
 
 interface StartScreenProps {
   readonly levels: readonly Level[];
+  /** Aktuelle Spielerstärke, angezeigt und Grundlage für „Dynamisch“. */
+  readonly rating: number;
   readonly tempo: Tempo;
   readonly onTempo: (tempo: Tempo) => void;
-  readonly onStart: (level: Level, bots: number) => void;
+  /** `null` heißt „Dynamisch“. */
+  readonly onStart: (level: Level | null, bots: number) => void;
   readonly onRules: () => void;
   readonly onStats: () => void;
 }
@@ -21,6 +25,7 @@ const BOT_COUNTS = Array.from({ length: MAX_BOTS }, (_, i) => ({
 
 export function StartScreen({
   levels,
+  rating,
   tempo,
   onTempo,
   onStart,
@@ -28,7 +33,8 @@ export function StartScreen({
   onStats,
 }: StartScreenProps) {
   const [bots, setBots] = useState(1);
-  const [level, setLevel] = useState(levels[1] ?? levels[0]);
+  const [choice, setChoice] = useState<Level | null>(levels[1] ?? levels[0] ?? null);
+  const near = nearestLevel(levels, rating);
   return (
     <div className="screen start">
       <h1 className="title">Kniffel</h1>
@@ -38,10 +44,21 @@ export function StartScreen({
       <h2>Stufe</h2>
       <Choices
         label="Stufe"
-        options={levels.map((l) => ({ value: l, label: l.label }))}
-        value={level}
-        onChange={setLevel}
+        options={[
+          ...levels.map((l): { value: Level | null; label: string } => ({
+            value: l,
+            label: l.label,
+          })),
+          { value: null, label: 'Dynamisch' },
+        ]}
+        value={choice}
+        onChange={setChoice}
       />
+      <p className="hint-text">
+        Deine Stärke: {Math.round(rating)}
+        {near === undefined ? '' : ` (etwa ${near.label})`}.
+        {choice === null ? ' Dynamisch wählt jede Partie Gegner, die so stark sind wie du.' : ''}
+      </p>
       <h2>Tempo</h2>
       <TempoChoice tempo={tempo} onChange={onTempo} />
       <div className="button-row go">
@@ -56,9 +73,8 @@ export function StartScreen({
         <button
           type="button"
           className="main-button primary"
-          disabled={level === undefined}
           onClick={() => {
-            if (level !== undefined) onStart(level, bots);
+            onStart(choice, bots);
           }}
         >
           Spiel starten

@@ -12,7 +12,9 @@ App für das Würfelspiel Kniffel, gebaut nach dem Vorbild von
 
 ## Stand
 
-- Phase 6 „App“ ist abgeschlossen: offline spielbar mit vier Stufen, Tempo, Animationen, Statistik
+- Phase 7 „Dynamischer Modus und Spielerwertung“ ist abgeschlossen: Deine Stärke läuft nach jeder
+  Partie mit, „Dynamisch“ wählt passende Gegner ([ADR 0007](docs/adr/0007-dynamischer-modus.md)).
+- Phase 6 „App“: offline spielbar mit vier Stufen, Tempo, Animationen, Statistik
   und Fortsetzen ([ADR 0006](docs/adr/0006-app.md)).
 - **Veröffentlicht unter https://karlo2026.github.io/kniffel/**
 - Phase 5 „OptimalBot“: berechnete Tabelle (Erwartungswert 245,87), Leiter mit

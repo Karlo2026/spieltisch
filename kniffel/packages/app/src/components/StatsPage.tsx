@@ -1,4 +1,5 @@
 import type { Level } from '@kniffel/bots';
+import { DYNAMIC } from '../session/match.ts';
 import { CATEGORIES } from '@kniffel/engine';
 import type { Stats } from '../session/stats.ts';
 import { FIELD_NAMES, signed } from '../session/texts.ts';
@@ -51,7 +52,7 @@ export function StatsPage({ stats, levels, onBack }: StatsPageProps) {
           />
           <h2>Ø je Stufe</h2>
           <Table
-            rows={levels.flatMap((level) => {
+            rows={[...levels, { key: DYNAMIC, label: 'Dynamisch' }].flatMap((level) => {
               const entry = stats.levels[level.key];
               if (entry === undefined) return [];
               const average = number(entry.totalSum / entry.games);
