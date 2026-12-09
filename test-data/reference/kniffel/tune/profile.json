@@ -1,0 +1,29 @@
+{
+  "id": "basis-getunt",
+  "name": "Basis (getunt)",
+  "mistakeRate": 0,
+  "rating": null,
+  "type": "rule",
+  "rule": {
+    "bonusWeight": 1.5,
+    "reserveWeight": 0.9,
+    "straightHunt": 0.8,
+    "kniffelHunt": 1,
+    "strikeCost": 8,
+    "strikeOrder": [
+      "ones",
+      "kniffel",
+      "twos",
+      "fourOfAKind",
+      "threes",
+      "largeStraight",
+      "fours",
+      "fullHouse",
+      "fives",
+      "smallStraight",
+      "sixes",
+      "threeOfAKind",
+      "chance"
+    ]
+  }
+}

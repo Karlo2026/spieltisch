@@ -1,0 +1,82 @@
+{
+  "options": {
+    "generations": 2,
+    "candidates": 2,
+    "games": 200,
+    "seed": 1
+  },
+  "start": {
+    "id": "basis",
+    "name": "Basis",
+    "mistakeRate": 0,
+    "rating": null,
+    "type": "rule",
+    "rule": {
+      "bonusWeight": 1.5,
+      "reserveWeight": 0.9,
+      "straightHunt": 0.8,
+      "kniffelHunt": 1,
+      "strikeCost": 8,
+      "strikeOrder": [
+        "ones",
+        "kniffel",
+        "twos",
+        "fourOfAKind",
+        "threes",
+        "largeStraight",
+        "fours",
+        "fullHouse",
+        "fives",
+        "smallStraight",
+        "sixes",
+        "threeOfAKind",
+        "chance"
+      ]
+    }
+  },
+  "tuned": {
+    "id": "basis-getunt",
+    "name": "Basis (getunt)",
+    "mistakeRate": 0,
+    "rating": null,
+    "type": "rule",
+    "rule": {
+      "bonusWeight": 1.5,
+      "reserveWeight": 0.9,
+      "straightHunt": 0.8,
+      "kniffelHunt": 1,
+      "strikeCost": 8,
+      "strikeOrder": [
+        "ones",
+        "kniffel",
+        "twos",
+        "fourOfAKind",
+        "threes",
+        "largeStraight",
+        "fours",
+        "fullHouse",
+        "fives",
+        "smallStraight",
+        "sixes",
+        "threeOfAKind",
+        "chance"
+      ]
+    }
+  },
+  "history": [
+    {
+      "generation": 1,
+      "screening": 0,
+      "confirmation": 0,
+      "standardError": 2.0479620047662523,
+      "accepted": false
+    },
+    {
+      "generation": 2,
+      "screening": 0.8100000000000023,
+      "confirmation": -2.2775000000000034,
+      "standardError": 2.0662645442748633,
+      "accepted": false
+    }
+  ]
+}

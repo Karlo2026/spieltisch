@@ -1,0 +1,190 @@
+{
+  "quellen": {
+    "blanko": {
+      "repo": "karlo2026/blanko",
+      "commit": "30189a97a287280d2af5f02de037c1137f48d05c"
+    },
+    "kniffel": {
+      "repo": "karlo2026/kniffel",
+      "commit": "04d80b972f34b387c78fd553d10d51839c3b3a66"
+    }
+  },
+  "laeufe": [
+    {
+      "id": "simulate",
+      "spiel": "blanko",
+      "befehl": [
+        "simulate",
+        "--seats",
+        "basis,basis,zufall,zufall",
+        "--games",
+        "600",
+        "--seed",
+        "1",
+        "--workers",
+        "2"
+      ]
+    },
+    {
+      "id": "simulate-ismcts",
+      "spiel": "blanko",
+      "befehl": [
+        "simulate",
+        "--seats",
+        "ismcts-lesen,basis-getunt,zufall",
+        "--games",
+        "100",
+        "--seed",
+        "2",
+        "--workers",
+        "2"
+      ]
+    },
+    {
+      "id": "tournament",
+      "spiel": "blanko",
+      "befehl": [
+        "tournament",
+        "--profiles",
+        "basis,anfaenger,zufall",
+        "--players",
+        "3",
+        "--games",
+        "900",
+        "--seed",
+        "4",
+        "--workers",
+        "2"
+      ]
+    },
+    {
+      "id": "tune",
+      "spiel": "blanko",
+      "befehl": [
+        "tune",
+        "--profile",
+        "basis",
+        "--generations",
+        "2",
+        "--candidates",
+        "2",
+        "--games",
+        "200",
+        "--seed",
+        "1",
+        "--workers",
+        "2"
+      ]
+    },
+    {
+      "id": "analyze",
+      "spiel": "blanko",
+      "befehl": [
+        "analyze",
+        "--profile",
+        "basis-getunt",
+        "--games",
+        "300",
+        "--seed",
+        "1"
+      ]
+    },
+    {
+      "id": "simulate",
+      "spiel": "kniffel",
+      "befehl": [
+        "simulate",
+        "--seats",
+        "basis-getunt,optimal,gierig",
+        "--games",
+        "600",
+        "--seed",
+        "1",
+        "--workers",
+        "2"
+      ]
+    },
+    {
+      "id": "tournament",
+      "spiel": "kniffel",
+      "befehl": [
+        "tournament",
+        "--profiles",
+        "optimal,leiter-04,basis-getunt,gierig,zufall",
+        "--players",
+        "3",
+        "--games",
+        "900",
+        "--seed",
+        "4",
+        "--workers",
+        "2"
+      ]
+    },
+    {
+      "id": "tune",
+      "spiel": "kniffel",
+      "befehl": [
+        "tune",
+        "--profile",
+        "basis",
+        "--generations",
+        "2",
+        "--candidates",
+        "2",
+        "--games",
+        "200",
+        "--seed",
+        "1",
+        "--workers",
+        "2"
+      ]
+    },
+    {
+      "id": "analyze",
+      "spiel": "kniffel",
+      "befehl": [
+        "analyze",
+        "--profile",
+        "basis-getunt",
+        "--games",
+        "200",
+        "--seed",
+        "1"
+      ]
+    },
+    {
+      "id": "export",
+      "spiel": "kniffel",
+      "befehl": [
+        "export",
+        "--games",
+        "1500",
+        "--seed",
+        "2",
+        "--workers",
+        "2"
+      ]
+    }
+  ],
+  "dateien": [
+    {
+      "id": "profiles",
+      "spiel": "blanko",
+      "alt": "packages/app/public/profiles.json",
+      "neu": null
+    },
+    {
+      "id": "profiles",
+      "spiel": "kniffel",
+      "alt": "packages/app/public/profiles.json",
+      "neu": null
+    },
+    {
+      "id": "optimal.bin",
+      "spiel": "kniffel",
+      "alt": "packages/app/public/optimal.bin",
+      "neu": null
+    }
+  ]
+}

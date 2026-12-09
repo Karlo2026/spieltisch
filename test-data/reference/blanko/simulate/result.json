@@ -1,0 +1,38 @@
+{
+  "command": "simulate",
+  "options": {
+    "seats": [
+      "basis",
+      "basis",
+      "zufall",
+      "zufall"
+    ],
+    "games": 600,
+    "seed": 1
+  },
+  "summary": {
+    "rounds": 600,
+    "abortedRounds": 0,
+    "avgTurns": 9.32,
+    "entrants": [
+      {
+        "id": "basis",
+        "seatsPlayed": 1200,
+        "winRate": 0.4325,
+        "avgPlacementPoints": 1.1391666666666667,
+        "avgHandPoints": 17.4875,
+        "knocks": 8,
+        "knockSuccessRate": 1
+      },
+      {
+        "id": "zufall",
+        "seatsPlayed": 1200,
+        "winRate": 0.0675,
+        "avgPlacementPoints": -1.1391666666666667,
+        "avgHandPoints": 28.66,
+        "knocks": 592,
+        "knockSuccessRate": 0.08952702702702703
+      }
+    ]
+  }
+}

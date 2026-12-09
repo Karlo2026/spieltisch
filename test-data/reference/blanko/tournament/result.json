@@ -1,0 +1,52 @@
+{
+  "command": "tournament",
+  "options": {
+    "profiles": [
+      "basis",
+      "anfaenger",
+      "zufall"
+    ],
+    "players": 3,
+    "games": 900,
+    "seed": 4
+  },
+  "summary": {
+    "rounds": 900,
+    "abortedRounds": 0,
+    "avgTurns": 19.022222222222222,
+    "entrants": [
+      {
+        "id": "basis",
+        "seatsPlayed": 900,
+        "winRate": 0.7666666666666667,
+        "avgPlacementPoints": 1.4844444444444445,
+        "avgHandPoints": 12.014444444444445,
+        "knocks": 264,
+        "knockSuccessRate": 0.9810606060606061
+      },
+      {
+        "id": "anfaenger",
+        "seatsPlayed": 900,
+        "winRate": 0.18777777777777777,
+        "avgPlacementPoints": 0.3088888888888889,
+        "avgHandPoints": 19.038888888888888,
+        "knocks": 4,
+        "knockSuccessRate": 0.5
+      },
+      {
+        "id": "zufall",
+        "seatsPlayed": 900,
+        "winRate": 0.04555555555555556,
+        "avgPlacementPoints": -1.7933333333333332,
+        "avgHandPoints": 39.897777777777776,
+        "knocks": 631,
+        "knockSuccessRate": 0.06497622820919176
+      }
+    ]
+  },
+  "elo": {
+    "basis": 1780,
+    "anfaenger": 1573,
+    "zufall": 1147
+  }
+}

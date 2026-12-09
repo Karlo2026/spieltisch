@@ -1,0 +1,88 @@
+{
+  "options": {
+    "games": 200,
+    "seed": 1,
+    "workers": 2,
+    "method": "evolve",
+    "generations": 2,
+    "candidates": 2
+  },
+  "start": {
+    "id": "basis",
+    "name": "Basis",
+    "forgetRate": 0,
+    "mistakeRate": 0,
+    "rule": {
+      "keepMargin": 1,
+      "knockThresholds": [
+        8,
+        7,
+        6,
+        5,
+        5
+      ],
+      "knockLead": 3,
+      "knockProgress": 0,
+      "knockWinProbability": 2,
+      "opponentLowBias": 0,
+      "peekOwnValue": 2,
+      "peekOpponentValue": 0.5,
+      "swapMargin": 2,
+      "suspicionThreshold": 2
+    },
+    "rating": null,
+    "type": "rule"
+  },
+  "tuned": {
+    "id": "basis-getunt",
+    "name": "Basis (getunt)",
+    "forgetRate": 0,
+    "mistakeRate": 0,
+    "rule": {
+      "keepMargin": 1,
+      "knockThresholds": [
+        8,
+        7,
+        6,
+        5,
+        5
+      ],
+      "knockLead": 3,
+      "knockProgress": 0,
+      "knockWinProbability": 2,
+      "opponentLowBias": 0,
+      "peekOwnValue": 2,
+      "peekOpponentValue": 0.5,
+      "swapMargin": 2,
+      "suspicionThreshold": 2
+    },
+    "rating": null,
+    "type": "rule"
+  },
+  "history": [
+    {
+      "generation": 1,
+      "bestScreening": {
+        "mean": -0.105,
+        "standardError": 0.11591833462186871
+      },
+      "confirmation": {
+        "mean": 0.145,
+        "standardError": 0.07786266104470373
+      },
+      "accepted": false
+    },
+    {
+      "generation": 2,
+      "bestScreening": {
+        "mean": 0.045,
+        "standardError": 0.11102480595654493
+      },
+      "confirmation": {
+        "mean": 0,
+        "standardError": 0.07828039057690106
+      },
+      "accepted": false
+    }
+  ]
+}

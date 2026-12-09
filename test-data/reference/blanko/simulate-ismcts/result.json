@@ -1,0 +1,46 @@
+{
+  "command": "simulate",
+  "options": {
+    "seats": [
+      "ismcts-lesen",
+      "basis-getunt",
+      "zufall"
+    ],
+    "games": 100,
+    "seed": 2
+  },
+  "summary": {
+    "rounds": 100,
+    "abortedRounds": 0,
+    "avgTurns": 14.47,
+    "entrants": [
+      {
+        "id": "ismcts-lesen",
+        "seatsPlayed": 100,
+        "winRate": 0.5,
+        "avgPlacementPoints": 0.72,
+        "avgHandPoints": 13.54,
+        "knocks": 35,
+        "knockSuccessRate": 0.6571428571428571
+      },
+      {
+        "id": "basis-getunt",
+        "seatsPlayed": 100,
+        "winRate": 0.47,
+        "avgPlacementPoints": 0.9,
+        "avgHandPoints": 13.38,
+        "knocks": 3,
+        "knockSuccessRate": 1
+      },
+      {
+        "id": "zufall",
+        "seatsPlayed": 100,
+        "winRate": 0.03,
+        "avgPlacementPoints": -1.62,
+        "avgHandPoints": 37.46,
+        "knocks": 62,
+        "knockSuccessRate": 0.04838709677419355
+      }
+    ]
+  }
+}
