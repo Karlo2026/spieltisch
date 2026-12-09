@@ -1,5 +1,6 @@
 import { CATEGORIES, type Category } from '@kniffel/engine';
 import type { Bot } from './bot.ts';
+import { createGrandmasterBot, type GrandmasterParams } from './grandmaster-bot.ts';
 import { createOptimalBot, type Weakness } from './optimal-bot.ts';
 import type { ValueTable } from './optimal/table.ts';
 import { createRuleBot } from './rule-bot.ts';
@@ -26,6 +27,7 @@ export type BotProfile = CommonProfile &
   (
     | { readonly type: 'rule'; readonly rule: RuleParams }
     | ({ readonly type: 'optimal' } & Pick<Weakness, 'temperature' | 'preferences'>)
+    | ({ readonly type: 'grandmaster' } & Omit<GrandmasterParams, 'mistakeRate'>)
   );
 
 function parseRuleParams(value: unknown, path: string): RuleParams {
@@ -73,8 +75,18 @@ export function parseProfile(value: unknown, path = 'profile'): BotProfile {
         temperature: expectNumber(raw.temperature, `${path}.temperature`, 0),
         preferences: parsePreferences(raw.preferences, `${path}.preferences`),
       };
+    case 'grandmaster':
+      return {
+        ...common,
+        type: 'grandmaster',
+        samples: expectNumber(raw.samples, `${path}.samples`, 1),
+        lastFields: expectNumber(raw.lastFields, `${path}.lastFields`, 1, 13),
+        gap: expectNumber(raw.gap, `${path}.gap`, 0),
+        candidates: expectNumber(raw.candidates, `${path}.candidates`, 2),
+        margin: expectNumber(raw.margin, `${path}.margin`, 0),
+      };
     default:
-      throw new ValidationError(`${path}.type: 'rule' oder 'optimal' erwartet`);
+      throw new ValidationError(`${path}.type: 'rule', 'optimal' oder 'grandmaster' erwartet`);
   }
 }
 
@@ -86,5 +98,7 @@ export function botFromProfile(profile: BotProfile, table: ValueTable | null = n
   if (table === null) {
     throw new Error(`${profile.id} braucht die Tabelle: npm run lab -- solve`);
   }
-  return createOptimalBot(table, profile);
+  return profile.type === 'optimal'
+    ? createOptimalBot(table, profile)
+    : createGrandmasterBot(table, profile);
 }
