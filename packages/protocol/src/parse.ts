@@ -1,13 +1,12 @@
 import {
+  expectArray,
   expectInteger,
+  expectKeys,
   expectNumber,
   expectRecord,
   expectString,
-  parseAction,
   ValidationError,
-  expectKeys,
-} from '@blanko/bots';
-import type { GameEvent, PlayerView, RoundScore } from '@blanko/engine';
+} from '@spieltisch/core';
 import {
   MAX_NAME_LENGTH,
   ROOM_CODE_ALPHABET,
@@ -23,6 +22,7 @@ import {
 const MAX_INDEX = 63;
 const ROOM_CODE_PATTERN = new RegExp(`^[${ROOM_CODE_ALPHABET}]{${String(ROOM_CODE_LENGTH)}}$`);
 const TOKEN_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const GAME_PATTERN = /^[a-z][a-z0-9-]{0,31}$/;
 
 const index = (value: unknown, path: string): number => expectInteger(value, path, 0, MAX_INDEX);
 
@@ -54,7 +54,18 @@ function parseToken(value: unknown, path: string): string {
   return value;
 }
 
-/** Prüft eine eingehende Nachricht vollständig; der Server traut nichts, was ein Browser schickt. */
+/** Kennung eines Spiels, etwa `blanko`; ob es das Spiel gibt, entscheidet der Server. */
+function parseGame(value: unknown, path = 'game'): string {
+  if (typeof value !== 'string' || !GAME_PATTERN.test(value)) {
+    throw new ValidationError(`${path}: ungültige Spielkennung`);
+  }
+  return value;
+}
+
+/**
+ * Prüft eine eingehende Nachricht vollständig; der Server traut nichts, was ein Browser schickt.
+ * Zug und Vorschau prüft danach das Spielmodul.
+ */
 export function parseClientMessage(value: unknown): ClientMessage {
   const raw = expectRecord(value, 'message');
   const only = (...keys: string[]): void => {
@@ -62,8 +73,11 @@ export function parseClientMessage(value: unknown): ClientMessage {
   };
   switch (raw.type) {
     case 'create':
-      only('name');
-      return { type: 'create', name: parseName(raw.name) };
+      only('game', 'name');
+      return { type: 'create', game: parseGame(raw.game), name: parseName(raw.name) };
+    case 'info':
+      only('room');
+      return { type: 'info', room: parseRoomCode(raw.room) };
     case 'join':
       only('room', 'name');
       return { type: 'join', room: parseRoomCode(raw.room), name: parseName(raw.name) };
@@ -82,21 +96,20 @@ export function parseClientMessage(value: unknown): ClientMessage {
       return { type: 'setLevel', level: expectString(raw.level, 'level') };
     case 'action':
       only('action');
-      return { type: 'action', action: parseAction(raw.action) };
+      if (!('action' in raw)) throw new ValidationError('action: fehlt');
+      return { type: 'action', action: raw.action };
+    case 'preview':
+      only('data');
+      return { type: 'preview', data: raw.data };
     case 'addBot':
     case 'start':
-    case 'nextRound':
+    case 'next':
     case 'ping':
       only();
       return { type: raw.type };
     default:
       throw new ValidationError('message.type: unbekannte Nachricht');
   }
-}
-
-function expectArray(value: unknown, path: string): unknown[] {
-  if (!Array.isArray(value)) throw new ValidationError(`${path}: Liste erwartet`);
-  return value;
 }
 
 const numbers = (value: unknown, path: string): number[] =>
@@ -121,54 +134,49 @@ function parsePhase(value: unknown): RoomPhase {
 }
 
 /**
- * Prüft Nachrichten vom eigenen Server. Sicht, Ereignisse und Wertung stammen aus der Engine des
- * Servers und werden nur in ihrer Form geprüft; das schützt vor Versionskonflikten, nicht vor Angriffen.
+ * Prüft Nachrichten vom eigenen Server. Die Hülle wird geprüft; Sicht, Ereignisse und Wertung
+ * stammen aus dem Spielmodul des Servers und bleiben `unknown`. Das schützt vor Versionskonflikten,
+ * nicht vor Angriffen.
  */
 export function parseServerMessage(value: unknown): ServerMessage {
   const raw = expectRecord(value, 'message');
   switch (raw.type) {
+    case 'roomInfo':
+      return { type: 'roomInfo', room: parseRoomCode(raw.room), game: parseGame(raw.game) };
     case 'joined':
       return {
         type: 'joined',
         room: parseRoomCode(raw.room),
+        game: parseGame(raw.game),
         seat: index(raw.seat, 'seat'),
         token: parseToken(raw.token, 'token'),
       };
     case 'lobby':
       return {
         type: 'lobby',
+        game: parseGame(raw.game),
+        minPlayers: index(raw.minPlayers, 'minPlayers'),
+        maxPlayers: index(raw.maxPlayers, 'maxPlayers'),
         seats: expectArray(raw.seats, 'seats').map(parseSeat),
         host: index(raw.host, 'host'),
         level: expectString(raw.level, 'level'),
         levels: expectArray(raw.levels, 'levels').map(parseLevelInfo),
         phase: parsePhase(raw.phase),
       };
-    case 'update': {
-      const view = expectRecord(raw.view, 'view');
-      index(view.viewer, 'view.viewer');
-      expectArray(view.hands, 'view.hands');
-      const events = expectArray(raw.events, 'events').map((e) => expectRecord(e, 'event'));
+    case 'update':
       return {
         type: 'update',
-        view: view as unknown as PlayerView,
-        events: events as unknown as GameEvent[],
-        legal: expectArray(raw.legal, 'legal').map((a) => parseAction(a, 'legal')),
         names: expectArray(raw.names, 'names').map((n) => expectString(n, 'names')),
         totals: numbers(raw.totals, 'totals'),
         round: index(raw.round, 'round'),
+        view: expectRecord(raw.view, 'view'),
+        events: expectArray(raw.events, 'events'),
+        legal: expectArray(raw.legal, 'legal'),
       };
-    }
-    case 'roundScored': {
-      const score = expectRecord(raw.score, 'score');
-      return {
-        type: 'roundScored',
-        score: {
-          handPoints: numbers(score.handPoints, 'score.handPoints'),
-          ranking: numbers(score.ranking, 'score.ranking'),
-          placementPoints: numbers(score.placementPoints, 'score.placementPoints'),
-        } satisfies RoundScore,
-      };
-    }
+    case 'scored':
+      return { type: 'scored', score: expectRecord(raw.score, 'score') };
+    case 'preview':
+      return { type: 'preview', seat: index(raw.seat, 'seat'), data: raw.data };
     case 'error':
       return { type: 'error', text: expectString(raw.text, 'text') };
     default:

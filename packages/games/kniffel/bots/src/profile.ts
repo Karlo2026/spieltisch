@@ -10,7 +10,7 @@ import {
   expectRecord,
   expectString,
   ValidationError,
-} from './validate.ts';
+} from '@spieltisch/core';
 
 interface CommonProfile {
   readonly id: string;

@@ -3,7 +3,7 @@ import {
   parseServerMessage,
   type ClientMessage,
   type ServerMessage,
-} from '@blanko/protocol';
+} from '@spieltisch/protocol';
 import { retryDelay, type Entry } from './online.ts';
 
 /**

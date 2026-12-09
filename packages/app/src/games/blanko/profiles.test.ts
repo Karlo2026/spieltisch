@@ -58,7 +58,7 @@ describe('Sitzung', () => {
     const next = completeRound(session, score, nextProfile);
     expect(next.board.totals).toEqual(score.placementPoints);
     expect(next.board.round).toBe(2);
-    expect(next.board.dealer).toBe((session.board.dealer + 1) % 3);
+    expect(next.board.first).toBe((session.board.first + 1) % 3);
     expect(next.profile).toBe(nextProfile);
   });
 

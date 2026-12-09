@@ -15,14 +15,6 @@ export { determinize } from './determinize.ts';
 export { legalActions } from './legal.ts';
 export { RULES, type RuleOptions } from './rules.ts';
 export { handPoints, scoreRound, type RoundScore } from './scoring.ts';
-export {
-  addRoundToTotals,
-  chooseFirstDealer,
-  newScoreboard,
-  nextDealer,
-  recordRound,
-  type Scoreboard,
-} from './session.ts';
 export { MAX_PLAYERS, MIN_PLAYERS, startRound } from './setup.ts';
 export type { GameState, Hand, PlayerId, Slot } from './state.ts';
 export type { ActionResult } from './turn.ts';

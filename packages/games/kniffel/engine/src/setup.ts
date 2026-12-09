@@ -1,6 +1,5 @@
-import type { Rng } from '@spieltisch/core';
+import { chooseFirst, type Rng } from '@spieltisch/core';
 import { RULES, type RuleOptions } from './rules.ts';
-import { chooseFirstStarter } from './session.ts';
 import { EMPTY_SHEET } from './sheet.ts';
 import type { GameState, PlayerId } from './state.ts';
 
@@ -19,7 +18,7 @@ export function startGame(config: GameConfig, rng: Rng): GameState {
   if (!Number.isInteger(playerCount) || playerCount < MIN_PLAYERS || playerCount > MAX_PLAYERS) {
     throw new RangeError(`Spielerzahl muss 1 bis 6 sein: ${String(playerCount)}`);
   }
-  const starter = config.starter ?? chooseFirstStarter(playerCount, rng);
+  const starter = config.starter ?? chooseFirst(playerCount, rng);
   if (!Number.isInteger(starter) || starter < 0 || starter >= playerCount) {
     throw new RangeError(`Kein Spieler am Tisch: ${String(starter)}`);
   }

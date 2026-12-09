@@ -20,4 +20,3 @@ export { parseProfileFile, type Level, type ProfileFile } from './profile-file.t
 export { randomBot } from './random-bot.ts';
 export { createRuleBot } from './rule-bot.ts';
 export type { RuleParams } from './rule-params.ts';
-export { expectNumber, expectRecord, expectString, ValidationError } from './validate.ts';

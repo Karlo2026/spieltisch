@@ -2,8 +2,8 @@ import type { GameProps } from '../../game-props.ts';
 import { useEffect, useState } from 'react';
 import { GameScreen } from './components/GameScreen.tsx';
 import { Menu } from './components/Menu.tsx';
-import { OnlineScreen } from './components/OnlineScreen.tsx';
-import { OnlineStart } from './components/OnlineStart.tsx';
+import { BlankoOnline } from './components/BlankoOnline.tsx';
+import { OnlineStart } from '../../online/OnlineStart.tsx';
 import { RulesPage } from './components/RulesPage.tsx';
 import { StartScreen } from './components/StartScreen.tsx';
 import { StatsPage } from './components/StatsPage.tsx';
@@ -11,12 +11,11 @@ import type { ProfileFile } from '@blanko/bots';
 import { loadAppProfiles } from './profiles.ts';
 import {
   loadOnline,
-  roomFromSearch,
   saveOnline,
   SERVER_URL,
   type Entry,
   type OnlineMemory,
-} from './session/online.ts';
+} from '../../online/online.ts';
 import { initialRating, loadRating, saveRating, type PlayerRating } from './session/rating.ts';
 import type { SessionMode } from './session/session.ts';
 import { loadTempo, saveTempo, type Tempo } from './session/tempo.ts';
@@ -31,13 +30,6 @@ type Game =
     }
   | { readonly kind: 'online'; readonly entry: Entry; readonly id: number };
 
-/** Raumcode aus einem Einladungslink; danach verschwindet er aus der Adresszeile. */
-function takeInvite(): string {
-  const room = SERVER_URL === null ? null : roomFromSearch(window.location.search);
-  if (room !== null) window.history.replaceState(null, '', window.location.pathname);
-  return room ?? '';
-}
-
 type Overlay = 'menu' | 'rules' | 'stats' | null;
 
 interface Loaded {
@@ -45,14 +37,15 @@ interface Loaded {
   readonly rating: PlayerRating;
 }
 
-export function BlankoApp({ onHome }: GameProps) {
+export function BlankoApp({ onHome, invite = '' }: GameProps) {
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [game, setGame] = useState<Game | null>(null);
-  const [invite] = useState(takeInvite);
   /** Die Online-Startseite ist offen; nach einem Online-Spiel geht es dorthin zurück. */
   const [onlineStart, setOnlineStart] = useState(invite !== '');
-  const [onlineMemory, setOnlineMemory] = useState<OnlineMemory>(() => loadOnline(localStorage));
+  const [onlineMemory, setOnlineMemory] = useState<OnlineMemory>(() =>
+    loadOnline(localStorage, 'blanko'),
+  );
   const [overlay, setOverlay] = useState<Overlay>(null);
   const [stats, setStats] = useState<Stats>(() => loadStats(localStorage));
   const [tempo, setTempo] = useState<Tempo>(() => loadTempo(localStorage));
@@ -93,7 +86,7 @@ export function BlankoApp({ onHome }: GameProps) {
     setOverlay(game === null ? null : 'menu');
   };
   const rememberOnline = (next: OnlineMemory): void => {
-    saveOnline(localStorage, next);
+    saveOnline(localStorage, 'blanko', next);
     setOnlineMemory(next);
   };
   const toMenu = (): void => {
@@ -106,6 +99,8 @@ export function BlankoApp({ onHome }: GameProps) {
     <>
       {game === null && onlineStart && SERVER_URL !== null ? (
         <OnlineStart
+          game="blanko"
+          gameName="Blanko"
           invitedTo={invite}
           memory={onlineMemory}
           onEnter={(entry, name) => {
@@ -144,7 +139,7 @@ export function BlankoApp({ onHome }: GameProps) {
         />
       ) : null}
       {game?.kind === 'online' && SERVER_URL !== null ? (
-        <OnlineScreen
+        <BlankoOnline
           key={game.id}
           serverUrl={SERVER_URL}
           entry={game.entry}
@@ -152,7 +147,7 @@ export function BlankoApp({ onHome }: GameProps) {
           onSeat={(seat) => {
             setOnlineMemory((current) => {
               const next = { ...current, seat };
-              saveOnline(localStorage, next);
+              saveOnline(localStorage, 'blanko', next);
               return next;
             });
           }}

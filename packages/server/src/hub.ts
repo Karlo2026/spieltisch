@@ -1,12 +1,11 @@
-import type { BotRequest, Level } from '@blanko/bots';
 import { createRng, type Rng } from '@spieltisch/core';
-import { type Action, type GameState } from '@blanko/engine';
 import {
   parseClientMessage,
   ROOM_CODE_ALPHABET,
   ROOM_CODE_LENGTH,
   type ServerMessage,
-} from '@blanko/protocol';
+} from '@spieltisch/protocol';
+import type { BotJob, Driver } from './driver.ts';
 import {
   applyAutomatic,
   automaticFrom,
@@ -27,10 +26,11 @@ export interface Client {
 }
 
 /** Rechnet einen Bot-Zug, in Produktion in einem worker_thread. */
-export type BotRunner = (request: Omit<BotRequest, 'id'>) => Promise<Action>;
+export type BotRunner = (job: Omit<BotJob, 'id'>) => Promise<unknown>;
 
 export interface HubOptions {
-  readonly levels: readonly Level[];
+  /** Die Spiele, die der Server kennt; ein Raum hat genau eines davon. */
+  readonly games: readonly Driver[];
   readonly runBot: BotRunner;
   /** Sichtbare Pause vor jedem Bot-Zug. */
   readonly botPauseMs: number;
@@ -64,8 +64,8 @@ export interface Session {
 
 /**
  * Hält alle Räume im Speicher, verteilt Nachrichten an die richtigen Plätze und plant Bot-Züge.
- * Die Spielregeln stecken in engine und bots, die Raumregeln in room.ts; hier geht es nur um
- * Verbindungen, Zeit und Speicher.
+ * Die Spielregeln stecken in den Spielmodulen (über `driver.ts`), die Raumregeln in room.ts; hier
+ * geht es nur um Verbindungen, Zeit und Speicher.
  */
 export class Hub {
   private readonly rooms = new Map<string, RoomEntry>();
@@ -114,11 +114,19 @@ export class Hub {
     joined: { code: string; token: string } | null,
     message: ReturnType<typeof parseClientMessage>,
   ): { code: string; token: string } | null {
+    if (message.type === 'info') {
+      const entry = this.rooms.get(message.room);
+      if (entry === undefined) throw new Error('Diesen Raum gibt es nicht (mehr).');
+      client.send({ type: 'roomInfo', room: message.room, game: entry.room.driver.id });
+      return null;
+    }
     if (message.type === 'create') {
       if (joined !== null) throw new Error('Du bist schon in einem Raum.');
+      const driver = this.options.games.find((g) => g.id === message.game);
+      if (driver === undefined) throw new Error('Dieses Spiel gibt es nicht.');
       const code = this.newCode();
       const token = this.options.randomToken();
-      const result = createRoom(code, message.name, token, this.options.levels);
+      const result = createRoom(driver, code, message.name, token);
       const entry: RoomEntry = {
         room: result.room,
         rng: createRng(this.options.randomInt(2 ** 31)),
@@ -191,20 +199,21 @@ export class Hub {
     const from = automaticFrom(entry.room);
     if (from === null) return;
     entry.botBusy = true;
-    const game: GameState | null = entry.room.game;
+    const state = entry.room.state;
     const delay = Math.max(this.options.botPauseMs, from - this.options.now());
     setTimeout(() => {
       // Ein inzwischen gelöschter Raum spielt nicht unsichtbar weiter.
       if (this.rooms.get(entry.room.code) !== entry) return;
       const move = automaticMove(entry.room, this.options.now());
-      if (move === null || entry.room.game !== game) {
+      if (move === null || entry.room.state !== state) {
         entry.botBusy = false;
         this.scheduleBot(entry);
         return;
       }
       void this.options
         .runBot({
-          profile: move.profile,
+          game: entry.room.driver.id,
+          level: move.level,
           view: move.view,
           legal: move.legal,
           seed: entry.rng.nextInt(2 ** 31),
@@ -212,7 +221,7 @@ export class Hub {
         .then(
           (action) => {
             entry.botBusy = false;
-            if (entry.room.game !== game) {
+            if (entry.room.state !== state) {
               this.scheduleBot(entry);
               return;
             }

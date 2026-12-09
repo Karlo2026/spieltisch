@@ -17,6 +17,8 @@ interface StartScreenProps {
   readonly onRules: () => void;
   readonly onStats: () => void;
   readonly onSimulation: () => void;
+  /** Null, wenn kein Mehrspieler-Server eingerichtet ist. */
+  readonly onOnline: (() => void) | null;
   /** Zurück zur Spieleauswahl. */
   readonly onHome: () => void;
 }
@@ -35,6 +37,7 @@ export function StartScreen({
   onRules,
   onStats,
   onSimulation,
+  onOnline,
   onHome,
 }: StartScreenProps) {
   const [bots, setBots] = useState(1);
@@ -70,6 +73,11 @@ export function StartScreen({
         <button type="button" className="text-button" onClick={onHome}>
           Spiele
         </button>
+        {onOnline === null ? null : (
+          <button type="button" className="text-button" onClick={onOnline}>
+            Online spielen
+          </button>
+        )}
         <button type="button" className="text-button" onClick={onRules}>
           Regeln
         </button>

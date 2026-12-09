@@ -16,7 +16,6 @@ export { legalActions } from './legal.ts';
 export { categoryPoints } from './points.ts';
 export { RULES, type RuleOptions } from './rules.ts';
 export { scoreGame, type GameScore } from './scoring.ts';
-export { chooseFirstStarter, newScoreboard, recordGame, type Scoreboard } from './session.ts';
 export { MAX_PLAYERS, MIN_PLAYERS, startGame, type GameConfig } from './setup.ts';
 export { openCategories, sheetTotals, type Sheet, type SheetTotals } from './sheet.ts';
 export type { GameState, Phase, PlayerId } from './state.ts';

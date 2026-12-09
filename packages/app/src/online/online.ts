@@ -1,6 +1,11 @@
-import { parseClientMessage, parseName, parseRoomCode, type ClientMessage } from '@blanko/protocol';
+import {
+  parseClientMessage,
+  parseName,
+  parseRoomCode,
+  type ClientMessage,
+} from '@spieltisch/protocol';
 
-/** Womit man einen Raum betritt: neu erstellen, mit Code beitreten oder auf den alten Platz zurück. */
+/** Womit man einen Raum betritt: neu erstellen (für ein Spiel), mit Code beitreten oder auf den alten Platz zurück. */
 export type Entry = Extract<ClientMessage, { type: 'create' | 'join' | 'resume' }>;
 
 /** Platz in einem Raum, gespeichert für die Rückkehr per resume. */
@@ -56,11 +61,12 @@ export function retryDelay(attempt: number): number {
   return Math.min(15_000, 500 * 2 ** attempt);
 }
 
-const KEY = 'blanko.online.v1';
+/** Schlüssel je Spiel: `<spiel>.online.v1`. */
+const keyOf = (game: string): string => `${game}.online.v1`;
 
-export function loadOnline(storage: Pick<Storage, 'getItem'>): OnlineMemory {
+export function loadOnline(storage: Pick<Storage, 'getItem'>, game: string): OnlineMemory {
   try {
-    const parsed = JSON.parse(storage.getItem(KEY) ?? 'null') as {
+    const parsed = JSON.parse(storage.getItem(keyOf(game)) ?? 'null') as {
       name?: unknown;
       seat?: unknown;
     } | null;
@@ -81,6 +87,10 @@ function parseSeat(value: unknown): SavedSeat | null {
   }
 }
 
-export function saveOnline(storage: Pick<Storage, 'setItem'>, memory: OnlineMemory): void {
-  storage.setItem(KEY, JSON.stringify(memory));
+export function saveOnline(
+  storage: Pick<Storage, 'setItem'>,
+  game: string,
+  memory: OnlineMemory,
+): void {
+  storage.setItem(keyOf(game), JSON.stringify(memory));
 }

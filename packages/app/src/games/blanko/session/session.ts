@@ -1,13 +1,6 @@
-import { BOT_NAMES, type BotProfile, type Level } from '@blanko/bots';
-import type { Rng } from '@spieltisch/core';
-import {
-  newScoreboard,
-  recordRound,
-  startRound,
-  type GameState,
-  type RoundScore,
-  type Scoreboard,
-} from '@blanko/engine';
+import type { BotProfile, Level } from '@blanko/bots';
+import { BOT_NAMES, newScoreboard, recordScore, type Rng, type Scoreboard } from '@spieltisch/core';
+import { startRound, type GameState, type RoundScore } from '@blanko/engine';
 
 /** Im Einzelspielermodus sitzt der Mensch immer auf Platz 0, die Bots folgen im Uhrzeigersinn. */
 export const LOCAL_SEAT = 0;
@@ -37,7 +30,7 @@ export function createSession(
 }
 
 export function startSessionRound(session: Session, rng: Rng): GameState {
-  return startRound({ playerCount: session.names.length, dealer: session.board.dealer }, rng);
+  return startRound({ playerCount: session.names.length, dealer: session.board.first }, rng);
 }
 
 /** Schlüssel für die Statistik: die Stufe oder „dynamisch“. */
@@ -57,6 +50,6 @@ export function completeRound(
   return {
     ...session,
     profile: nextProfile,
-    board: recordRound(session.board, score.placementPoints),
+    board: recordScore(session.board, score.placementPoints),
   };
 }

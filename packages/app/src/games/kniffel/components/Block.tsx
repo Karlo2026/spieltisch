@@ -19,10 +19,12 @@ interface BlockProps {
   readonly selected: Category | null;
   readonly fresh: Fresh | null;
   readonly onTap: (category: Category) => void;
+  /** Der eigene Platz; seine Spalte ist die, in die getippt wird. */
+  readonly me?: number;
 }
 
 /** Der Kniffelblock: eine Spalte je Spieler. */
-export function Block({ names, state, preview, selected, fresh, onTap }: BlockProps) {
+export function Block({ names, state, preview, selected, fresh, onTap, me = HUMAN }: BlockProps) {
   const totals = state.sheets.map((sheet) => sheetTotals(sheet, state.rules));
   const running = state.phase.kind !== 'gameOver';
 
@@ -52,7 +54,7 @@ export function Block({ names, state, preview, selected, fresh, onTap }: BlockPr
         <th scope="row">{FIELD_NAMES[category]}</th>
         {state.sheets.map((sheet, player) => {
           const score = sheet.scores[category];
-          const mine = player === HUMAN && entry !== undefined;
+          const mine = player === me && entry !== undefined;
           const isFresh = fresh?.player === player && fresh.category === category;
           const className = [
             mine ? 'pencil' : '',

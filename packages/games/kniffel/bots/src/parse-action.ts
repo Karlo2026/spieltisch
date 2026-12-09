@@ -1,5 +1,5 @@
 import { CATEGORIES, DICE_COUNT, type Action } from '@kniffel/engine';
-import { expectKeys, expectRecord, ValidationError } from './validate.ts';
+import { expectKeys, expectRecord, ValidationError } from '@spieltisch/core';
 
 /** Ein Zug, wie ihn die Engine kennt; ob er erlaubt ist, entscheidet erst der Server. */
 export function parseAction(value: unknown, path = 'action'): Action {

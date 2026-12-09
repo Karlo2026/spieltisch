@@ -1,10 +1,8 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { parseProfileFile } from '@blanko/bots';
 import { createRng, type Rng } from '@spieltisch/core';
 import { getPlayerView, legalActions, type Action, type GameState } from '@blanko/engine';
-import type { ClientMessage, ServerMessage } from '@blanko/protocol';
+import type { ClientMessage, ServerMessage } from '@spieltisch/protocol';
 import { describe, expect, it } from 'vitest';
+import { serverGames } from './games.ts';
 import {
   ABSENT_MS,
   applyAutomatic,
@@ -20,11 +18,12 @@ import {
   type RoomResult,
 } from './room.ts';
 
-const { levels } = parseProfileFile(
-  JSON.parse(
-    readFileSync(join(import.meta.dirname, '../../app/public/blanko/profiles.json'), 'utf8'),
-  ),
-);
+const [driver] = serverGames();
+if (driver?.id !== 'blanko') throw new Error('Der erste Treiber ist Blanko');
+const create = (name: string, token: string) => createRoom(driver, 'ABCD', name, token);
+/** Der Zustand des Raums als Blanko-Runde. */
+const gameOf = (room: Room): GameState | null => room.state as GameState | null;
+const actionsOf = (legal: readonly unknown[]): readonly Action[] => legal as readonly Action[];
 const TOKENS = ['00000000-0000-4000-8000-000000000000', '11111111-1111-4111-8111-111111111111'];
 
 function entered(result: ReturnType<typeof joinRoom>): RoomResult & { seat: number } {
@@ -35,7 +34,7 @@ function entered(result: ReturnType<typeof joinRoom>): RoomResult & { seat: numb
 /** Raum mit Anna (Gastgeberin), Ben und einem Bot, gestartet. */
 function startedRoom(seed = 1): { room: Room; outbox: readonly Envelope[] } {
   const rng = createRng(seed);
-  let room = createRoom('ABCD', 'Anna', TOKENS[0] ?? '', levels).room;
+  let room = create('Anna', TOKENS[0] ?? '').room;
   room = entered(joinRoom(room, 'Ben', TOKENS[1] ?? '')).room;
   room = handle(room, 0, { type: 'addBot' }, rng).room;
   return handle(room, 0, { type: 'start' }, rng);
@@ -84,17 +83,17 @@ function serializedCardIds(message: ServerMessage): number[] {
 
 describe('Beitritt', () => {
   it('macht den Ersteller zum Gastgeber auf Platz 0', () => {
-    const { room, outbox } = createRoom('ABCD', 'Anna', TOKENS[0] ?? '', levels);
+    const { room, outbox } = create('Anna', TOKENS[0] ?? '');
     expect(room.host).toBe(0);
     expect(messagesFor(outbox, 0, 'joined')).toEqual([
-      { type: 'joined', room: 'ABCD', seat: 0, token: TOKENS[0] },
+      { type: 'joined', room: 'ABCD', game: 'blanko', seat: 0, token: TOKENS[0] },
     ]);
     expect(messagesFor(outbox, 0, 'lobby')).toHaveLength(1);
   });
 
   it('verlangt eindeutige Namen und höchstens sechs Plätze', () => {
     const rng = createRng(1);
-    let room = createRoom('ABCD', 'Anna', TOKENS[0] ?? '', levels).room;
+    let room = create('Anna', TOKENS[0] ?? '').room;
     expect(joinRoom(room, 'anna', TOKENS[1] ?? '')).toEqual({
       error: 'Der Name „anna“ ist schon vergeben.',
     });
@@ -122,13 +121,13 @@ describe('Gastgeber-Rechte', () => {
   it('erlaubt nur dem Gastgeber Bots, Stufe und Start', () => {
     const rng = createRng(1);
     const room = entered(
-      joinRoom(createRoom('ABCD', 'Anna', TOKENS[0] ?? '', levels).room, 'Ben', TOKENS[1] ?? ''),
+      joinRoom(create('Anna', TOKENS[0] ?? '').room, 'Ben', TOKENS[1] ?? ''),
     ).room;
     for (const message of [
       { type: 'addBot' },
       { type: 'setLevel', level: 'stark' },
       { type: 'start' },
-      { type: 'nextRound' },
+      { type: 'next' },
     ] satisfies ClientMessage[]) {
       const result = handle(room, 1, message, rng);
       expect(errorsFor(result, 1)).toHaveLength(1);
@@ -138,23 +137,25 @@ describe('Gastgeber-Rechte', () => {
 
   it('meldet verschobenen Menschen ihren neuen Platz, wenn ein Bot vor ihnen entfernt wird', () => {
     const rng = createRng(1);
-    let room = createRoom('ABCD', 'Anna', TOKENS[0] ?? '', levels).room;
+    let room = create('Anna', TOKENS[0] ?? '').room;
     room = handle(room, 0, { type: 'addBot' }, rng).room;
     room = entered(joinRoom(room, 'Ben', TOKENS[1] ?? '')).room;
     const result = handle(room, 0, { type: 'removeBot', seat: 1 }, rng);
     expect(result.room.seats.map((s) => s.name)).toEqual(['Anna', 'Ben']);
     expect(messagesFor(result.outbox, 1, 'joined')).toEqual([
-      { type: 'joined', room: 'ABCD', seat: 1, token: TOKENS[1] },
+      { type: 'joined', room: 'ABCD', game: 'blanko', seat: 1, token: TOKENS[1] },
     ]);
   });
 });
 
 /** Ein Schritt am Tisch: Bots über applyAutomatic, Menschen per Nachricht mit dem gewählten Zug. */
 function step(room: Room, rng: Rng, choose: (legal: readonly Action[]) => Action): RoomResult {
-  const game = room.game;
+  const game = gameOf(room);
   if (game === null) throw new Error('kein Spiel');
   const auto = automaticMove(room, 0);
-  if (auto !== null) return applyAutomatic(room, auto.seat, choose(auto.legal), rng, 0);
+  if (auto !== null) {
+    return applyAutomatic(room, auto.seat, choose(actionsOf(auto.legal)), rng, 0);
+  }
   return handle(room, game.current, { type: 'action', action: choose(legalActions(game)) }, rng);
 }
 
@@ -174,7 +175,7 @@ describe('Datenschutz am Tisch', () => {
       let { room, outbox } = startedRoom(seed);
       const rng = createRng(seed + 100);
       for (let i = 0; i < 40 && room.phase === 'playing'; i++) {
-        const game = room.game;
+        const game = gameOf(room);
         if (game === null) break;
         for (const { seat, message } of outbox) {
           if (message.type !== 'update') continue;
@@ -189,7 +190,7 @@ describe('Datenschutz am Tisch', () => {
 
   it('gibt erlaubte Züge nur dem Platz, der am Zug ist', () => {
     const { room, outbox } = startedRoom();
-    const current = room.game?.current;
+    const current = gameOf(room)?.current;
     for (const { seat, message } of outbox) {
       if (message.type === 'update') expect(message.legal.length > 0).toBe(seat === current);
     }
@@ -200,7 +201,7 @@ describe('Züge', () => {
   it('lehnt Züge außerhalb der Reihe und unerlaubte Züge ab', () => {
     const { room } = startedRoom(3);
     const rng = createRng(1);
-    const current = room.game?.current ?? 0;
+    const current = gameOf(room)?.current ?? 0;
     const other = current === 0 ? 1 : 0;
     const outOfTurn = handle(room, other, { type: 'action', action: { type: 'draw' } }, rng);
     expect(outOfTurn.room).toBe(room);
@@ -221,7 +222,7 @@ describe('Züge', () => {
   it('lässt niemanden für einen Bot ziehen', () => {
     for (let seed = 1; seed <= 10; seed++) {
       const { room } = startedRoom(seed);
-      if (room.game?.current !== 2) continue;
+      if (gameOf(room)?.current !== 2) continue;
       for (const seat of [0, 1]) {
         expect(
           errorsFor(
@@ -243,11 +244,11 @@ describe('Züge', () => {
       room = result.room;
     }
     expect(room.phase).toBe('scored');
-    expect(messagesFor(result.outbox, 0, 'roundScored')).toHaveLength(1);
+    expect(messagesFor(result.outbox, 0, 'scored')).toHaveLength(1);
     expect(room.board?.totals.reduce((a, b) => a + b, 0)).toBe(0);
     expect(room.board?.round).toBe(2);
-    expect(errorsFor(handle(room, 1, { type: 'nextRound' }, rng), 1)).toHaveLength(1);
-    const next = handle(room, 0, { type: 'nextRound' }, rng);
+    expect(errorsFor(handle(room, 1, { type: 'next' }, rng), 1)).toHaveLength(1);
+    const next = handle(room, 0, { type: 'next' }, rng);
     expect(next.room.phase).toBe('playing');
     expect(messagesFor(next.outbox, 1, 'update')).toHaveLength(1);
   });
@@ -259,8 +260,9 @@ describe('Abwesende Spieler', () => {
     for (let seed = 1; seed <= 50; seed++) {
       let { room } = startedRoom(seed);
       const rng = createRng(seed);
-      for (let i = 0; i < 20 && room.game?.current !== 1; i++) room = step(room, rng, first).room;
-      const game = room.game;
+      for (let i = 0; i < 20 && gameOf(room)?.current !== 1; i++)
+        room = step(room, rng, first).room;
+      const game = gameOf(room);
       if (game?.current === 1 && game.phase.kind === 'turnStart') return { room, game };
     }
     throw new Error('Ben kommt nie dran');
@@ -278,11 +280,11 @@ describe('Abwesende Spieler', () => {
     const result = applyAutomatic(
       room,
       1,
-      first(move?.legal ?? []),
+      first(actionsOf(move?.legal ?? [])),
       createRng(1),
       1000 + ABSENT_MS,
     );
-    expect(result.room.game).not.toBe(game);
+    expect(result.room.state).not.toBe(game);
     expect(messagesFor(result.outbox, 0, 'update')).toHaveLength(1);
   });
 

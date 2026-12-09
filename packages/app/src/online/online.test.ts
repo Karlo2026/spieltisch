@@ -54,13 +54,15 @@ describe('Online', () => {
 
   it('merkt sich Name und Platz und verwirft Unbrauchbares', () => {
     const storage = memoryStorage();
-    expect(loadOnline(storage)).toEqual({ name: '', seat: null });
+    expect(loadOnline(storage, 'blanko')).toEqual({ name: '', seat: null });
     const memory = { name: 'Anna', seat: { type: 'resume', room: 'ABCD', token: TOKEN } } as const;
-    saveOnline(storage, memory);
-    expect(loadOnline(storage)).toEqual(memory);
+    saveOnline(storage, 'blanko', memory);
+    expect(loadOnline(storage, 'blanko')).toEqual(memory);
+    // Jedes Spiel hat seinen eigenen Eintrag.
+    expect(loadOnline(storage, 'kniffel')).toEqual({ name: '', seat: null });
     storage.setItem('blanko.online.v1', JSON.stringify({ name: 'Anna', seat: { room: 'ABCD' } }));
-    expect(loadOnline(storage)).toEqual({ name: 'Anna', seat: null });
+    expect(loadOnline(storage, 'blanko')).toEqual({ name: 'Anna', seat: null });
     storage.setItem('blanko.online.v1', '{kaputt');
-    expect(loadOnline(storage)).toEqual({ name: '', seat: null });
+    expect(loadOnline(storage, 'blanko')).toEqual({ name: '', seat: null });
   });
 });

@@ -22,3 +22,17 @@ export {
 } from './game.ts';
 export { shuffle } from './shuffle.ts';
 export { exportData, importData, type EnumerableStorage, type ImportResult } from './transfer.ts';
+export { chooseFirst, newScoreboard, recordScore, type Scoreboard } from './scoreboard.ts';
+export {
+  expectArray,
+  expectInteger,
+  expectKeys,
+  expectList,
+  expectNumber,
+  expectNumberList,
+  expectPermutation,
+  expectRecord,
+  expectString,
+  ValidationError,
+} from './validate.ts';
+export { BOT_NAMES, freeBotName } from './names.ts';

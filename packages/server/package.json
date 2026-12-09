@@ -1,5 +1,5 @@
 {
-  "name": "@blanko/server",
+  "name": "@spieltisch/server",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -12,8 +12,10 @@
   "dependencies": {
     "@blanko/bots": "*",
     "@blanko/engine": "*",
-    "@blanko/protocol": "*",
+    "@kniffel/bots": "*",
+    "@kniffel/engine": "*",
     "@spieltisch/core": "*",
+    "@spieltisch/protocol": "*",
     "ws": "^8.23.0"
   },
   "devDependencies": {

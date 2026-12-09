@@ -1,4 +1,4 @@
-/** Kleine Prüfhelfer für geladene JSON-Daten. Fehler nennen den Pfad zum fehlerhaften Feld. */
+/** Kleine Prüfhelfer für JSON-Daten aus Dateien und dem Netz. Fehler nennen den Pfad zum fehlerhaften Feld. */
 export class ValidationError extends Error {}
 
 export function expectRecord(value: unknown, path: string): Record<string, unknown> {
@@ -27,6 +27,37 @@ export function expectNumber(
   return value;
 }
 
+export function expectNumberList(value: unknown, path: string, length: number): number[] {
+  if (!Array.isArray(value) || value.length !== length) {
+    throw new ValidationError(`${path}: Liste mit ${String(length)} Zahlen erwartet`);
+  }
+  return value.map((item, index) => expectNumber(item, `${path}[${String(index)}]`));
+}
+
+export function expectList(value: unknown, path: string): unknown[] {
+  if (!Array.isArray(value) || value.length === 0) {
+    throw new ValidationError(`${path}: nicht leere Liste erwartet`);
+  }
+  return value;
+}
+
+export function expectInteger(value: unknown, path: string, min: number, max: number): number {
+  const number = expectNumber(value, path, min, max);
+  if (!Number.isInteger(number)) throw new ValidationError(`${path}: ganze Zahl erwartet`);
+  return number;
+}
+
+/** Nur diese Felder sind erlaubt; alles Weitere gilt als unbekannt und wird abgelehnt. */
+export function expectKeys(
+  raw: Record<string, unknown>,
+  allowed: readonly string[],
+  path: string,
+): void {
+  for (const key of Object.keys(raw)) {
+    if (!allowed.includes(key)) throw new ValidationError(`${path}.${key}: unbekanntes Feld`);
+  }
+}
+
 /** Liste, die jeden erlaubten Wert genau einmal enthält. */
 export function expectPermutation<T>(value: unknown, path: string, allowed: readonly T[]): T[] {
   if (!Array.isArray(value) || value.length !== allowed.length) {
@@ -41,13 +72,7 @@ export function expectPermutation<T>(value: unknown, path: string, allowed: read
   });
 }
 
-/** Nur diese Felder sind erlaubt; alles Weitere gilt als unbekannt und wird abgelehnt. */
-export function expectKeys(
-  raw: Record<string, unknown>,
-  allowed: readonly string[],
-  path: string,
-): void {
-  for (const key of Object.keys(raw)) {
-    if (!allowed.includes(key)) throw new ValidationError(`${path}.${key}: unbekanntes Feld`);
-  }
+export function expectArray(value: unknown, path: string): unknown[] {
+  if (!Array.isArray(value)) throw new ValidationError(`${path}: Liste erwartet`);
+  return value;
 }

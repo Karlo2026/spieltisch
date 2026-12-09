@@ -23,7 +23,13 @@ export interface StartOptions {
 export interface BotSeat<View, Action, Event> {
   /** Sieht, was nach einem Zug passiert ist; `view` liefert die Sicht dieses Platzes danach. */
   observe?(events: readonly Event[], view: () => View, rng: Rng): void;
-  choose(view: View, legal: readonly Action[], rng: Rng): Action;
+  /** Was der Bot von seiner Sicht behält (Gedächtnis); ohne Angabe die Sicht selbst. */
+  perceive?(view: View): View;
+  /**
+   * Die Wahl auf einer schon gefilterten Sicht, ohne eigenen Zustand. Der Server gibt dafür nur die
+   * gefilterte Sicht an einen Worker weiter; `observe` und `perceive` bleiben beim Raum.
+   */
+  decide(view: View, legal: readonly Action[], rng: Rng): Action;
 }
 
 /** Teilnehmer einer Simulation: ein Profil oder (ohne Profil) ein fest eingebauter Bot. */
@@ -91,7 +97,12 @@ export interface GameModule<
   /** Prüft ein Profil aus unbekannten Daten. */
   parseProfile(data: unknown): Profile | null;
   /** Bot-Platz für ein Profil; ohne Profil der eingebaute Bot mit dieser Kennung. */
-  botSeat(entrant: Entrant<Profile>, resources: Res): BotSeat<View, Action, Event>;
+  botSeat(
+    entrant: Entrant<Profile>,
+    resources: Res,
+    /** `attentive`: ein Mensch, für den ein Bot einspringt, vergisst nichts. */
+    options?: { readonly attentive?: boolean },
+  ): BotSeat<View, Action, Event>;
   /** Kennungen der eingebauten Bots ohne Profil. */
   readonly builtinIds: readonly string[];
   readonly sim: SimKit<Profile, Part, Res, Summary>;
@@ -124,7 +135,8 @@ export function playMatch<
     const player = game.current(state);
     const seat = seats[player];
     if (seat === undefined) throw new Error(`Kein Bot auf Platz ${String(player)}`);
-    const action = seat.choose(game.viewOf(state, player), game.legalActions(state), rng);
+    const view = game.viewOf(state, player);
+    const action = seat.decide(seat.perceive?.(view) ?? view, game.legalActions(state), rng);
     const result = game.apply(state, action, rng);
     state = result.state;
     const after = state;

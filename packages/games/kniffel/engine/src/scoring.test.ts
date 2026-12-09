@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createRng } from '@spieltisch/core';
 import { scoreGame } from './scoring.ts';
-import { newScoreboard, recordGame } from './session.ts';
 import { game, rulesWith, sheet } from './test-support.ts';
 
 const over = (chances: number[], ties: 'share' | 'lot' = 'share') =>
@@ -41,13 +40,5 @@ describe('Platzierungspunkte', () => {
 
   it('gibt es erst nach dem Ende', () => {
     expect(() => scoreGame(game(2))).toThrow();
-  });
-});
-
-describe('Sitzung', () => {
-  it('summiert Punkte und lässt den Anfang wandern (A5)', () => {
-    const board = newScoreboard(3, createRng(3));
-    const next = recordGame(board, [2, 0, -2]);
-    expect(next).toEqual({ totals: [2, 0, -2], game: 2, starter: (board.starter + 1) % 3 });
   });
 });

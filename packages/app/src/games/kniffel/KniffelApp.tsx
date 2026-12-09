@@ -1,7 +1,17 @@
 import type { GameProps } from '../../game-props.ts';
 import { useEffect, useState } from 'react';
 import { createRng } from '@spieltisch/core';
+import { GameMenu } from '../../ui/GameMenu.tsx';
+import { OnlineStart } from '../../online/OnlineStart.tsx';
+import {
+  loadOnline,
+  saveOnline,
+  SERVER_URL,
+  type Entry,
+  type OnlineMemory,
+} from '../../online/online.ts';
 import { loadAssets, type Assets } from './assets.ts';
+import { KniffelOnline } from './components/KniffelOnline.tsx';
 import { GameScreen } from './components/GameScreen.tsx';
 import { Menu } from './components/Menu.tsx';
 import { RulesPage } from './components/RulesPage.tsx';
@@ -16,12 +26,12 @@ import { chooseOpponent, initialRating, parseRating, updateRating } from './sess
 import { addGame, EMPTY_STATS, parseStats } from './session/stats.ts';
 import { load, save } from './session/storage.ts';
 import type { PlayerRating } from './session/rating.ts';
-import { tempoById, type Tempo } from './session/tempo.ts';
+import { TEMPOS, tempoById, type Tempo } from './session/tempo.ts';
 
 type Overlay = 'menu' | 'rules' | 'stats' | 'simulation' | null;
 type Loaded = Assets & { readonly choose: ChooseAction };
 
-export function KniffelApp({ onHome }: GameProps) {
+export function KniffelApp({ onHome, invite = '' }: GameProps) {
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [error, setError] = useState<string | null>(null);
   // Eine gespeicherte Partie geht nach dem Neustart direkt weiter.
@@ -33,6 +43,13 @@ export function KniffelApp({ onHome }: GameProps) {
   );
   const [records, setRecords] = useState<SimRecord[]>(() => load('simulationen', parseRecords, []));
   const [overlay, setOverlay] = useState<Overlay>(null);
+  /** Online-Sitzung, wenn eine läuft; sie ersetzt den lokalen Tisch. */
+  const [online, setOnline] = useState<{ readonly entry: Entry; readonly id: number } | null>(null);
+  /** Die Online-Startseite ist offen; ein Einladungslink öffnet sie gleich. */
+  const [onlineStart, setOnlineStart] = useState(invite !== '');
+  const [onlineMemory, setOnlineMemory] = useState<OnlineMemory>(() =>
+    loadOnline(localStorage, 'kniffel'),
+  );
   const [rng] = useState(() => createRng(crypto.getRandomValues(new Uint32Array(1))[0] ?? 1));
 
   useEffect(() => {
@@ -74,12 +91,54 @@ export function KniffelApp({ onHome }: GameProps) {
     setTempo(next);
   };
   const back = (): void => {
-    setOverlay(match === null ? null : 'menu');
+    setOverlay(match === null && online === null ? null : 'menu');
+  };
+
+  const rememberOnline = (next: OnlineMemory): void => {
+    saveOnline(localStorage, 'kniffel', next);
+    setOnlineMemory(next);
   };
 
   return (
     <>
-      {match === null ? (
+      {online === null && onlineStart && SERVER_URL !== null ? (
+        <OnlineStart
+          game="kniffel"
+          gameName="Kniffel"
+          invitedTo={invite}
+          memory={onlineMemory}
+          onEnter={(entry, name) => {
+            rememberOnline({ ...onlineMemory, name });
+            setOnline({ entry, id: Date.now() });
+          }}
+          onBack={() => {
+            setOnlineStart(false);
+          }}
+        />
+      ) : null}
+      {online !== null && SERVER_URL !== null ? (
+        <KniffelOnline
+          key={online.id}
+          serverUrl={SERVER_URL}
+          entry={online.entry}
+          tempo={tempo}
+          onSeat={(seat) => {
+            setOnlineMemory((current) => {
+              const next = { ...current, seat };
+              saveOnline(localStorage, 'kniffel', next);
+              return next;
+            });
+          }}
+          onMenu={() => {
+            setOverlay('menu');
+          }}
+          onEnd={() => {
+            setOnline(null);
+            setOverlay(null);
+          }}
+        />
+      ) : null}
+      {online === null && !onlineStart && match === null ? (
         <StartScreen
           levels={levels}
           rating={strength.rating}
@@ -89,6 +148,13 @@ export function KniffelApp({ onHome }: GameProps) {
             const profile = level?.profile ?? chooseOpponent(ladder, strength.rating, bots + 1);
             changeMatch(createMatch(level?.key ?? DYNAMIC, profile, bots, rng));
           }}
+          onOnline={
+            SERVER_URL === null
+              ? null
+              : () => {
+                  setOnlineStart(true);
+                }
+          }
           onHome={onHome}
           onRules={() => {
             setOverlay('rules');
@@ -100,7 +166,8 @@ export function KniffelApp({ onHome }: GameProps) {
             setOverlay('simulation');
           }}
         />
-      ) : (
+      ) : null}
+      {online === null && !onlineStart && match !== null ? (
         <GameScreen
           match={match}
           rng={rng}
@@ -123,8 +190,38 @@ export function KniffelApp({ onHome }: GameProps) {
             changeMatch(nextGame(match, profile, rng));
           }}
         />
-      )}
-      {overlay === 'menu' && match !== null ? (
+      ) : null}
+      {overlay === 'menu' && online !== null ? (
+        <GameMenu
+          entries={[
+            {
+              label: 'Weiterspielen',
+              onClick: () => {
+                setOverlay(null);
+              },
+              primary: true,
+            },
+            {
+              label: 'Regeln',
+              onClick: () => {
+                setOverlay('rules');
+              },
+            },
+            {
+              label: 'Online beenden',
+              onClick: () => {
+                setOnline(null);
+                setOnlineStart(false);
+                setOverlay(null);
+              },
+            },
+          ]}
+          tempos={TEMPOS}
+          tempo={tempo}
+          onTempo={changeTempo}
+        />
+      ) : null}
+      {overlay === 'menu' && match !== null && online === null ? (
         <Menu
           match={match}
           tempo={tempo}

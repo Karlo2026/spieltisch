@@ -310,87 +310,6 @@
   border-radius: 4px;
 }
 
-.blanko .field {
-  min-height: 44px;
-  width: 100%;
-  padding: 0 12px;
-  font: inherit;
-  font-size: 18px;
-  color: var(--ink);
-  background: var(--paper) var(--paper-pattern);
-  border: none;
-  border-radius: 2px;
-  -webkit-user-select: text;
-  user-select: text;
-}
-
-.blanko .field.code {
-  width: 6.5em;
-  flex: none;
-  font-family: var(--font-hand);
-  font-weight: 700;
-  letter-spacing: 0.2em;
-  text-align: center;
-}
-
-.blanko .join-row {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-}
-
-.blanko .room-code {
-  align-self: center;
-  margin: 10px 0 0;
-  padding: 0 8px 0 20px;
-  background: var(--paper) var(--paper-pattern);
-  color: var(--ink);
-  font-family: var(--font-hand);
-  font-size: 44px;
-  font-weight: 700;
-  letter-spacing: 0.25em;
-  transform: rotate(-1.2deg);
-}
-
-.blanko .seats {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.blanko .seats li {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  border-bottom: 1px solid rgb(195 205 230 / 0.35);
-}
-
-.blanko .seat-name {
-  font-size: 17px;
-  font-weight: 600;
-}
-
-.blanko .seats li.bot .seat-name,
-.blanko .seat-note {
-  color: var(--text-muted);
-}
-
-.blanko .seat-note {
-  margin-right: auto;
-  font-size: 14px;
-}
-
-.blanko .text-button.small {
-  min-height: 34px;
-  font-size: 14px;
-}
-
-.blanko .add-bot {
-  align-self: flex-start;
-  margin-top: 8px;
-}
-
 .blanko .choice:disabled {
   cursor: default;
 }
@@ -400,10 +319,6 @@
   opacity: 0.45;
 }
 
-.blanko .hint-text.centered {
-  text-align: center;
-}
-
 .blanko .offline-mark {
   font-size: 11px;
   font-weight: 700;
@@ -411,14 +326,4 @@
   background: var(--text-muted);
   padding: 0 4px;
   border-radius: 2px;
-}
-
-.blanko .link-note {
-  margin: 0;
-  padding: 4px 8px;
-  border-radius: 4px;
-  text-align: center;
-  font-weight: 600;
-  color: var(--table);
-  background: var(--text-muted);
 }

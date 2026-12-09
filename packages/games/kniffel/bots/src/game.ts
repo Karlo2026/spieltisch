@@ -1,6 +1,5 @@
 import {
   applyAction,
-  chooseFirstStarter,
   legalActions,
   MAX_PLAYERS,
   MIN_PLAYERS,
@@ -12,6 +11,7 @@ import {
   type GameState,
 } from '@kniffel/engine';
 import {
+  chooseFirst,
   playMatch,
   type BotSeat,
   type Entrant,
@@ -28,7 +28,7 @@ import { randomBot } from './random-bot.ts';
 import { playAndCount } from './sim-play.ts';
 import { summarize, type EntrantSummary } from './sim-summary.ts';
 import { emptyTally, mergeInto, type Tally } from './sim-tally.ts';
-import { ValidationError } from './validate.ts';
+import { ValidationError } from '@spieltisch/core';
 
 const BUILTIN = { zufall: randomBot, gierig: greedyBot } as const;
 type BuiltinId = keyof typeof BUILTIN;
@@ -47,7 +47,7 @@ export function botFor(entrant: Entrant<BotProfile>, table: ValueTable | null): 
 }
 
 export const botSeatOf = (bot: Bot): BotSeat<GameState, Action, GameEvent> => ({
-  choose: (view, legal, rng) => bot.chooseAction(view, legal, rng),
+  decide: (view, legal, rng) => bot.chooseAction(view, legal, rng),
 });
 
 export type KniffelSummary = {
@@ -108,7 +108,7 @@ export const kniffelGame: GameModule<
   minPlayers: MIN_PLAYERS,
   maxPlayers: MAX_PLAYERS,
   builtinIds: BUILTIN_IDS,
-  chooseFirst: chooseFirstStarter,
+  chooseFirst,
   start: ({ playerCount, first }, rng) => startGame({ playerCount, starter: first }, rng),
   legalActions,
   apply: applyAction,
@@ -118,6 +118,15 @@ export const kniffelGame: GameModule<
   score: scoreGame,
   parseAction: (data) => orNull(() => parseAction(data)),
   parseProfile: (data) => orNull(() => parseProfile(data)),
-  botSeat: (entrant, table) => botSeatOf(botFor(entrant, table)),
+  botSeat(entrant, table) {
+    // Der Bot entsteht erst beim ersten Zug: Der Server hält Plätze, ohne die Tabelle zu laden.
+    let bot: Bot | null = null;
+    return {
+      decide(view, legal, rng) {
+        bot ??= botFor(entrant, table);
+        return bot.chooseAction(view, legal, rng);
+      },
+    };
+  },
   sim,
 };

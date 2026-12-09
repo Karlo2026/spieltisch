@@ -1,6 +1,5 @@
 import {
   applyAction,
-  chooseFirstDealer,
   getPlayerView,
   legalActions,
   MAX_PLAYERS,
@@ -14,6 +13,7 @@ import {
   type RoundScore,
 } from '@blanko/engine';
 import {
+  chooseFirst,
   pairwiseWins,
   playMatch,
   type BotSeat,
@@ -29,7 +29,7 @@ import { parseProfile, seatFromProfile, type BotProfile } from './profile.ts';
 import { randomBot } from './random-bot.ts';
 import type { Seat } from './runner.ts';
 import { summarize, type RoundRecord, type Summary } from './sim-summary.ts';
-import { ValidationError } from './validate.ts';
+import { ValidationError } from '@spieltisch/core';
 
 /** Schutz vor Profilen, die nie klopfen; echte Runden dauern im Mittel 20 bis 40 Züge. */
 const TURN_LIMIT = 1000;
@@ -42,7 +42,8 @@ export type BlankoScore = RoundScore & Standing;
 export function botSeatOf(seat: Seat): BotSeat<PlayerView, Action, GameEvent> {
   let memory: Memory = freshMemory;
   return {
-    choose: (view, legal, rng) => seat.bot.chooseAction(recall(view, memory), legal, rng),
+    perceive: (view) => recall(view, memory),
+    decide: (view, legal, rng) => seat.bot.chooseAction(view, legal, rng),
     // Gedächtnisse ohne Vergessen ändern sich nie und werden übersprungen.
     ...(seat.forgetRate === 0
       ? {}
@@ -120,7 +121,7 @@ export const blankoGame: GameModule<
   minPlayers: MIN_PLAYERS,
   maxPlayers: MAX_PLAYERS,
   builtinIds: [RANDOM_ENTRANT_ID],
-  chooseFirst: chooseFirstDealer,
+  chooseFirst,
   start: ({ playerCount, first }, rng) => startRound({ playerCount, dealer: first }, rng),
   legalActions,
   apply: applyAction,
@@ -145,6 +146,9 @@ export const blankoGame: GameModule<
       throw error;
     }
   },
-  botSeat: (entrant) => botSeatOf(seatOf(entrant)),
+  botSeat(entrant, _resources, options) {
+    const seat = seatOf(entrant);
+    return botSeatOf(options?.attentive === true ? { ...seat, forgetRate: 0 } : seat);
+  },
   sim,
 };

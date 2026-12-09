@@ -44,9 +44,9 @@ export const signed = (value: number): string => {
 };
 
 /** Statuszeile nach einem Eintrag. */
-export function entryText(names: readonly string[], event: GameEvent): string | null {
+export function entryText(names: readonly string[], event: GameEvent, me = HUMAN): string | null {
   if (event.type !== 'scored' && event.type !== 'struck') return null;
-  const you = event.player === HUMAN;
+  const you = event.player === me;
   const name = names[event.player] ?? '';
   const field = FIELD_NAMES[event.category];
   if (event.type === 'struck') {

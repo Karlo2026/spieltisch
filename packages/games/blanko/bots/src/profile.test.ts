@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { parseProfile, seatFromProfile } from './profile.ts';
 import { BASE_PARAMS } from './test-support.ts';
-import { ValidationError } from './validate.ts';
+import { ValidationError } from '@spieltisch/core';
 
 const valid = {
   id: 'mittel',

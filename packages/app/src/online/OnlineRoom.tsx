@@ -1,23 +1,36 @@
-import { signed } from '../session/display.ts';
-import type { LobbyMessage } from '@blanko/protocol';
-import { useEffect, useRef, useState } from 'react';
-import { Connection, type LinkState } from '../session/connection.ts';
-import type { Entry, SavedSeat } from '../session/online.ts';
-import type { Tempo } from '../session/tempo.ts';
-import { useOnlineTable } from '../session/use-online-table.ts';
+import type { LobbyMessage } from '@spieltisch/protocol';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Connection, type LinkState } from './connection.ts';
 import { Lobby } from './Lobby.tsx';
-import { RoundEnd } from './RoundEnd.tsx';
-import { RoundTable } from './RoundTable.tsx';
-import { SessionSheet } from '../../../ui/SessionSheet.tsx';
+import type { Entry, SavedSeat } from './online.ts';
 
-interface OnlineScreenProps {
+/** Was das Spiel zeigt, wenn gespielt wird. */
+interface PlayContext {
+  readonly connection: Connection;
+  readonly lobby: LobbyMessage;
+  readonly seat: number;
+  readonly isHost: boolean;
+  readonly hostName: string;
+  /** Plätze von Menschen, die gerade nicht verbunden sind. */
+  readonly offline: ReadonlySet<number>;
+  readonly onEnd: () => void;
+}
+
+interface OnlineRoomProps<Table> {
+  readonly gameName: string;
+  /** Klasse des Bildschirms, solange gespielt wird (je Spiel anders gestaltet). */
+  readonly playClass: string;
   readonly serverUrl: string;
   readonly entry: Entry;
-  readonly tempo: Tempo;
   /** Merkt sich den Platz für die Rückkehr; null, wenn es ihn nicht mehr gibt. */
   readonly onSeat: (seat: SavedSeat | null) => void;
   readonly onMenu: () => void;
   readonly onEnd: () => void;
+  /** Das Spiel macht aus den Nachrichten des Servers seinen Tisch; null, solange nichts läuft. */
+  readonly useTable: (connection: Connection, seat: number) => Table | null;
+  /** „Runde 3“ oder „Partie 3“. */
+  readonly roundLabel: (table: Table) => string;
+  readonly renderPlay: (table: Table, context: PlayContext) => ReactNode;
 }
 
 interface Joined {
@@ -28,15 +41,22 @@ interface Joined {
 /** So lange bleibt eine Fehlermeldung des Servers während des Spiels stehen. */
 const ERROR_MS = 4000;
 
-/** Online-Sitzung: Verbindung, Lobby und Tisch. Statistik und Spielerwertung gelten hier nicht. */
-export function OnlineScreen({
+/**
+ * Online-Sitzung für jedes Spiel: Verbindung, Lobby und Kopfzeile. Statistik und Spielerwertung
+ * gelten hier nicht. Den Tisch zeichnet das Spiel (`useTable`, `renderPlay`).
+ */
+export function OnlineRoom<Table>({
+  gameName,
+  playClass,
   serverUrl,
   entry,
-  tempo,
   onSeat,
   onMenu,
   onEnd,
-}: OnlineScreenProps) {
+  useTable,
+  roundLabel,
+  renderPlay,
+}: OnlineRoomProps<Table>) {
   const [connection] = useState(() => new Connection(serverUrl, entry));
   const [link, setLink] = useState<LinkState>('connecting');
   const [joined, setJoined] = useState<Joined | null>(null);
@@ -44,7 +64,7 @@ export function OnlineScreen({
   const [error, setError] = useState<string | null>(null);
   /** Endgültiger Fehler: Raum weg, Name vergeben, Platz in anderem Fenster geöffnet … */
   const [fatal, setFatal] = useState<string | null>(null);
-  const online = useOnlineTable(connection, tempo);
+  const table = useTable(connection, joined?.seat ?? 0);
   const onSeatRef = useRef(onSeat);
   onSeatRef.current = onSeat;
 
@@ -100,7 +120,7 @@ export function OnlineScreen({
   if (fatal !== null) {
     return (
       <div className="screen start">
-        <p className="title">Online</p>
+        <p className="title">{gameName} online</p>
         <p className="error">{fatal}</p>
         <div className="main-button-area go">
           <button type="button" className="main-button" onClick={onEnd}>
@@ -114,7 +134,7 @@ export function OnlineScreen({
   if (joined === null || lobby === null) {
     return (
       <div className="screen start">
-        <p className="title">Online</p>
+        <p className="title">{gameName} online</p>
         <p className="subtitle">{link === 'waking' ? 'Server wird geweckt …' : 'Verbinde …'}</p>
         {link === 'waking' ? (
           <p className="hint-text centered">
@@ -134,18 +154,16 @@ export function OnlineScreen({
   const isHost = lobby.host === joined.seat;
   const hostName = lobby.seats[lobby.host]?.name ?? '?';
   const note = link === 'lost' ? 'Verbindung unterbrochen, verbinde neu …' : (error ?? '');
-  const playing = lobby.phase !== 'lobby' && online !== null;
+  const playing = lobby.phase !== 'lobby' && table !== null;
   const offline = new Set(
     lobby.seats.flatMap((seat, index) => (seat.bot || seat.connected ? [] : [index])),
   );
   return (
-    <div className={`screen${playing ? '' : ' start'}`}>
+    <div className={`screen ${playing ? playClass : 'start'}`}>
       <header className="header">
         <h1>
-          Blanko{' '}
-          <span className="round">
-            · {playing ? `Runde ${String(online.round)}` : `Raum ${joined.room}`}
-          </span>
+          {gameName}{' '}
+          <span className="round">· {playing ? roundLabel(table) : `Raum ${joined.room}`}</span>
         </h1>
         <button type="button" className="text-button" onClick={onMenu}>
           Menü
@@ -153,34 +171,18 @@ export function OnlineScreen({
       </header>
       {note === '' ? null : <p className="link-note">{note}</p>}
       {playing ? (
-        <>
-          <SessionSheet
-            label="Punktezettel"
-            names={online.table.names}
-            totals={online.totals}
-            format={signed}
-          />
-          <RoundTable table={online.table} offline={offline} />
-          {online.table.score !== null && !online.table.busy ? (
-            <RoundEnd
-              names={online.table.names}
-              totals={online.totals}
-              score={online.table.score}
-              knocker={online.table.view.knocker}
-              note={isHost ? '' : `Warten, bis ${hostName} die nächste Runde startet …`}
-              onNext={
-                isHost
-                  ? () => {
-                      connection.send({ type: 'nextRound' });
-                    }
-                  : null
-              }
-              onEnd={onEnd}
-            />
-          ) : null}
-        </>
+        renderPlay(table, {
+          connection,
+          lobby,
+          seat: joined.seat,
+          isHost,
+          hostName,
+          offline,
+          onEnd,
+        })
       ) : (
         <Lobby
+          gameName={gameName}
           room={joined.room}
           seat={joined.seat}
           lobby={lobby}

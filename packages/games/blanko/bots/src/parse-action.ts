@@ -1,5 +1,5 @@
 import type { Action } from '@blanko/engine';
-import { expectInteger, expectKeys, expectRecord, ValidationError } from './validate.ts';
+import { expectInteger, expectKeys, expectRecord, ValidationError } from '@spieltisch/core';
 
 /** Größter sinnvoller Platz- oder Spielerindex; Strafkarten verlängern Hände über 4 Plätze hinaus. */
 const MAX_INDEX = 63;

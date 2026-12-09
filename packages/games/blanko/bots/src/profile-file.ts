@@ -1,5 +1,5 @@
 import { parseProfile, type BotProfile } from './profile.ts';
-import { expectList, expectRecord, expectString, ValidationError } from './validate.ts';
+import { expectList, expectRecord, expectString, ValidationError } from '@spieltisch/core';
 
 /** Eine feste Stufe aus dem Labor (Anfänger bis Großmeister). */
 export interface Level {

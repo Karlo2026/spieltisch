@@ -1,9 +1,9 @@
-import { MAX_PLAYERS } from '@blanko/engine';
-import type { ClientMessage, LobbyMessage } from '@blanko/protocol';
+import type { ClientMessage, LobbyMessage } from '@spieltisch/protocol';
 import { useState } from 'react';
-import { inviteLink } from '../session/online.ts';
+import { inviteLink } from './online.ts';
 
 interface LobbyProps {
+  readonly gameName: string;
   readonly room: string;
   readonly seat: number;
   readonly lobby: LobbyMessage;
@@ -19,11 +19,11 @@ function seatNote(lobby: LobbyMessage, index: number): string {
 }
 
 /** Vor dem Start: wer am Tisch sitzt, Einladung teilen; der Gastgeber setzt Bots und Stufe. */
-export function Lobby({ room, seat, lobby, onSend }: LobbyProps) {
+export function Lobby({ gameName, room, seat, lobby, onSend }: LobbyProps) {
   const [shareNote, setShareNote] = useState('');
   const host = lobby.host === seat;
   const hostName = lobby.seats[lobby.host]?.name ?? '?';
-  const full = lobby.seats.length >= MAX_PLAYERS;
+  const full = lobby.seats.length >= lobby.maxPlayers;
 
   const share = async (): Promise<void> => {
     const url = inviteLink(window.location, room);
@@ -32,8 +32,8 @@ export function Lobby({ room, seat, lobby, onSend }: LobbyProps) {
     if (nav.share !== undefined) {
       try {
         await nav.share({
-          title: 'Blanko',
-          text: `Komm an meinen Blanko-Tisch!`,
+          title: gameName,
+          text: `Komm an meinen ${gameName}-Tisch!`,
           url,
         });
       } catch {
@@ -63,7 +63,7 @@ export function Lobby({ room, seat, lobby, onSend }: LobbyProps) {
       {shareNote === '' ? null : <p className="hint-text centered">{shareNote}</p>}
 
       <h2>
-        Am Tisch ({lobby.seats.length} von {MAX_PLAYERS})
+        Am Tisch ({lobby.seats.length} von {lobby.maxPlayers})
       </h2>
       <ol className="seats">
         {lobby.seats.map((s, index) => (
@@ -123,7 +123,7 @@ export function Lobby({ room, seat, lobby, onSend }: LobbyProps) {
           <button
             type="button"
             className="main-button primary"
-            disabled={lobby.seats.length < 2}
+            disabled={lobby.seats.length < lobby.minPlayers}
             onClick={() => {
               onSend({ type: 'start' });
             }}
@@ -134,7 +134,7 @@ export function Lobby({ room, seat, lobby, onSend }: LobbyProps) {
           <p className="hint-text">Warten, bis {hostName} das Spiel startet …</p>
         )}
       </div>
-      {host && lobby.seats.length < 2 ? (
+      {host && lobby.seats.length < lobby.minPlayers ? (
         <p className="hint-text centered">Lade jemanden ein oder setze einen Bot dazu.</p>
       ) : null}
     </>

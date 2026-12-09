@@ -1,7 +1,7 @@
-import type { RoundScore } from '@blanko/engine';
-import type { ServerMessage, UpdateMessage } from '@blanko/protocol';
+import type { Action, GameEvent, PlayerView, RoundScore } from '@blanko/engine';
+import type { ServerMessage } from '@spieltisch/protocol';
 import { useEffect, useRef, useState } from 'react';
-import type { Connection } from './connection.ts';
+import type { Connection } from '../../../online/connection.ts';
 import { NO_SELECTION } from './interaction.ts';
 import {
   firstScene,
@@ -13,8 +13,36 @@ import {
 } from './table.ts';
 import type { Tempo } from './tempo.ts';
 
+/** Ein Stand für diesen Platz, mit den Typen von Blanko. */
+interface BlankoUpdate {
+  readonly type: 'update';
+  readonly view: PlayerView;
+  readonly events: readonly GameEvent[];
+  readonly legal: readonly Action[];
+  readonly names: readonly string[];
+  readonly totals: readonly number[];
+  readonly round: number;
+}
+
 /** Was vom Server kommt und am Tisch nacheinander abgespielt wird. */
-type Incoming = UpdateMessage | { readonly type: 'roundScored'; readonly score: RoundScore };
+type Incoming = BlankoUpdate | { readonly type: 'scored'; readonly score: RoundScore };
+
+/**
+ * Das Protokoll kennt die Nutzlast nicht; hier wird sie als Blanko-Stand gelesen. Der Server ist
+ * unser eigener, deshalb prüft das nur die Form, nicht jedes Feld.
+ */
+function incoming(message: ServerMessage): Incoming | null {
+  if (message.type === 'scored') return { type: 'scored', score: message.score as RoundScore };
+  if (message.type !== 'update') return null;
+  const view = message.view as Partial<PlayerView>;
+  if (typeof view.viewer !== 'number' || !Array.isArray(view.hands)) return null;
+  return {
+    ...message,
+    view: message.view as PlayerView,
+    events: message.events as GameEvent[],
+    legal: message.legal as Action[],
+  };
+}
 
 interface OnlineState {
   readonly scene: Scene;
@@ -31,7 +59,7 @@ export interface OnlineTable {
 
 /** Übernimmt eine Server-Nachricht in den Tisch; eine neue Runde beginnt mit frischer Szene. */
 function apply(current: OnlineState | null, message: Incoming, flightMs: number): OnlineState {
-  if (message.type === 'roundScored') {
+  if (message.type === 'scored') {
     if (current === null) throw new Error('Wertung ohne Runde');
     return { ...current, scene: { ...current.scene, score: message.score } };
   }
@@ -76,8 +104,9 @@ export function useOnlineTable(connection: Connection, tempo: Tempo): OnlineTabl
   useEffect(
     () =>
       connection.subscribe((message: ServerMessage) => {
-        if (message.type !== 'update' && message.type !== 'roundScored') return;
-        queue.current.push(message);
+        const next = incoming(message);
+        if (next === null) return;
+        queue.current.push(next);
         playQueue();
       }),
     [connection],

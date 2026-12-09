@@ -1,12 +1,10 @@
-// Mehrspieler-Server: HTTP für /health, WebSocket für die Tische. Start: npm run server
+// Mehrspieler-Server für alle Spiele: HTTP für /health, WebSocket für die Tische. Start: npm run server
 import { randomInt, randomUUID } from 'node:crypto';
-import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
-import { join } from 'node:path';
-import { parseProfileFile } from '@blanko/bots';
-import { CLOSE_NO_RETRY, type ServerMessage } from '@blanko/protocol';
+import { CLOSE_NO_RETRY, type ServerMessage } from '@spieltisch/protocol';
 import { WebSocketServer } from 'ws';
 import { createBotPool } from './bot-pool.ts';
+import { serverGames } from './games.ts';
 import { Hub } from './hub.ts';
 
 const PORT = Number(process.env.PORT ?? 10000);
@@ -26,14 +24,10 @@ function originAllowed(origin: string | undefined): boolean {
   }
 }
 
-const profiles = parseProfileFile(
-  JSON.parse(
-    readFileSync(join(import.meta.dirname, '../../app/public/blanko/profiles.json'), 'utf8'),
-  ),
-);
+const games = serverGames();
 const pool = createBotPool();
 const hub = new Hub({
-  levels: profiles.levels,
+  games,
   runBot: pool.run,
   botPauseMs: BOT_PAUSE_MS,
   now: () => Date.now(),
@@ -81,5 +75,5 @@ setInterval(() => {
 }, SWEEP_MS);
 
 server.listen(PORT, '0.0.0.0', () => {
-  console.log(`Blanko-Server auf Port ${String(PORT)} (${String(profiles.levels.length)} Stufen)`);
+  console.log(`Spieltisch-Server auf Port ${String(PORT)}: ${games.map((g) => g.id).join(', ')}`);
 });

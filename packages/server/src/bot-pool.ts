@@ -1,12 +1,12 @@
 import { availableParallelism } from 'node:os';
 import { Worker } from 'node:worker_threads';
-import type { BotRequest, BotResponse } from '@blanko/bots';
-import type { Action } from '@blanko/engine';
+import type { BotAnswer, BotJob } from './driver.ts';
 import type { BotRunner } from './hub.ts';
 
 /**
  * Feste Zahl von Bot-Workern, Aufträge reihum. Kleine Gratis-Server haben meist einen oder zwei
- * Kerne; mehr Worker als Kerne brächten nichts.
+ * Kerne; mehr Worker als Kerne brächten nichts. Jeder Worker lädt, was Bots brauchen (Kniffels
+ * Tabelle), einmal.
  */
 export function createBotPool(size = Math.max(1, Math.min(4, availableParallelism() - 1))): {
   run: BotRunner;
@@ -16,16 +16,16 @@ export function createBotPool(size = Math.max(1, Math.min(4, availableParallelis
     { length: size },
     () => new Worker(new URL('./bot-worker.ts', import.meta.url)),
   );
-  const pending = new Map<number, (action: Action) => void>();
+  const pending = new Map<number, (action: unknown) => void>();
   for (const worker of workers) {
-    worker.on('message', (response: BotResponse) => {
-      pending.get(response.id)?.(response.action);
-      pending.delete(response.id);
+    worker.on('message', (answer: BotAnswer) => {
+      pending.get(answer.id)?.(answer.action);
+      pending.delete(answer.id);
     });
   }
   let nextId = 1;
   return {
-    run(request) {
+    run(job) {
       const id = nextId++;
       const worker = workers[id % workers.length];
       return new Promise((resolve, reject) => {
@@ -34,7 +34,7 @@ export function createBotPool(size = Math.max(1, Math.min(4, availableParallelis
           return;
         }
         pending.set(id, resolve);
-        const message: BotRequest = { id, ...request };
+        const message: BotJob = { id, ...job };
         worker.postMessage(message);
       });
     },

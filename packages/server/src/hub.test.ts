@@ -1,16 +1,13 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { parseProfileFile } from '@blanko/bots';
-import type { ServerMessage } from '@blanko/protocol';
+import type { PlayerView } from '@blanko/engine';
+import type { ServerMessage } from '@spieltisch/protocol';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { serverGames } from './games.ts';
 import { EMPTY_ROOM_MS, Hub, type BotRunner, type Client, type Session } from './hub.ts';
 import { ABSENT_MS } from './room.ts';
 
-const { levels } = parseProfileFile(
-  JSON.parse(
-    readFileSync(join(import.meta.dirname, '../../app/public/blanko/profiles.json'), 'utf8'),
-  ),
-);
+const games = serverGames();
+/** Die Sicht aus einer Nachricht oder einem Bot-Auftrag, als Blanko-Sicht gelesen. */
+const viewOf = (message: { readonly view: unknown }): PlayerView => message.view as PlayerView;
 const BOT_PAUSE_MS = 1200;
 
 interface FakeClient extends Client {
@@ -53,7 +50,7 @@ const firstLegal: BotRunner = (request) => {
 function testHub(runBot: BotRunner = firstLegal) {
   let tokens = 0;
   const hub = new Hub({
-    levels,
+    games,
     runBot,
     botPauseMs: BOT_PAUSE_MS,
     now: () => Date.now(),
@@ -81,7 +78,7 @@ function testHub(runBot: BotRunner = firstLegal) {
 function twoPlayers() {
   const t = testHub();
   const anna = t.open();
-  t.send(anna.session, { type: 'create', name: 'Anna' });
+  t.send(anna.session, { type: 'create', game: 'blanko', name: 'Anna' });
   const room = last(of(anna.client, 'joined')).room;
   const ben = t.open();
   t.send(ben.session, { type: 'join', room: room.toLowerCase(), name: 'Ben' });
@@ -139,8 +136,8 @@ describe('Hub', () => {
   it('schickt jedem Platz nur seine eigene Sicht', () => {
     const { anna, ben, send } = twoPlayers();
     send(anna.session, { type: 'start' });
-    expect(of(anna.client, 'update').every((u) => u.view.viewer === 0)).toBe(true);
-    expect(of(ben.client, 'update').every((u) => u.view.viewer === 1)).toBe(true);
+    expect(of(anna.client, 'update').every((u) => viewOf(u).viewer === 0)).toBe(true);
+    expect(of(ben.client, 'update').every((u) => viewOf(u).viewer === 1)).toBe(true);
     expect(of(anna.client, 'update').length).toBeGreaterThan(0);
   });
 
@@ -154,7 +151,7 @@ describe('Hub', () => {
     const back = open();
     send(back.session, { type: 'resume', room, token });
     expect(last(of(back.client, 'joined'))).toMatchObject({ seat: 1, token });
-    expect(last(of(back.client, 'update')).view.viewer).toBe(1);
+    expect(viewOf(last(of(back.client, 'update'))).viewer).toBe(1);
     expect(last(of(anna.client, 'lobby')).seats[1]?.connected).toBe(true);
   });
 
@@ -173,7 +170,7 @@ describe('Hub', () => {
     const runBot = vi.fn<BotRunner>(firstLegal);
     const t = testHub(runBot);
     const anna = t.open();
-    t.send(anna.session, { type: 'create', name: 'Anna' });
+    t.send(anna.session, { type: 'create', game: 'blanko', name: 'Anna' });
     t.send(anna.session, { type: 'addBot' });
     t.send(anna.session, { type: 'addBot' });
     t.send(anna.session, { type: 'start' });
@@ -181,29 +178,29 @@ describe('Hub', () => {
     // Bis der Mensch dran ist (oder die Runde endet), spielen die Bots allein.
     for (let i = 0; i < 100; i++) {
       const update = last(of(anna.client, 'update'));
-      if (update.view.current === 0 || update.view.phase === 'roundOver') break;
+      if (viewOf(update).current === 0 || viewOf(update).phase === 'roundOver') break;
       const calls = runBot.mock.calls.length;
       await vi.advanceTimersByTimeAsync(BOT_PAUSE_MS - 1);
       expect(runBot.mock.calls.length).toBe(calls);
       await vi.advanceTimersByTimeAsync(1);
     }
     const update = last(of(anna.client, 'update'));
-    expect(update.view.current === 0 || update.view.phase === 'roundOver').toBe(true);
+    expect(viewOf(update).current === 0 || viewOf(update).phase === 'roundOver').toBe(true);
     expect(runBot).toHaveBeenCalled();
-    for (const [request] of runBot.mock.calls) expect(request.view.viewer).not.toBe(0);
+    for (const [request] of runBot.mock.calls) expect(viewOf(request).viewer).not.toBe(0);
   });
 
   it('lässt nach einer Minute einen Bot für einen abwesenden Menschen ziehen, bis er zurück ist', async () => {
     const runBot = vi.fn<BotRunner>(firstLegal);
     const t = testHub(runBot);
     const anna = t.open();
-    t.send(anna.session, { type: 'create', name: 'Anna' });
+    t.send(anna.session, { type: 'create', game: 'blanko', name: 'Anna' });
     const room = last(of(anna.client, 'joined')).room;
     const ben = t.open();
     t.send(ben.session, { type: 'join', room, name: 'Ben' });
     t.send(anna.session, { type: 'start' });
 
-    const seat = last(of(anna.client, 'update')).view.current;
+    const seat = viewOf(last(of(anna.client, 'update'))).current;
     const away = seat === 0 ? anna : ben;
     const { token } = last(of(away.client, 'joined'));
     away.session.close();
@@ -211,7 +208,7 @@ describe('Hub', () => {
     expect(runBot).not.toHaveBeenCalled();
     await vi.advanceTimersByTimeAsync(1);
     expect(runBot).toHaveBeenCalledTimes(1);
-    expect(runBot.mock.calls[0]?.[0].view.viewer).toBe(seat);
+    expect(viewOf(runBot.mock.calls[0]?.[0] ?? { view: null }).viewer).toBe(seat);
 
     // Nach dem Ziehen ist er zurück und entscheidet selbst, wohin die Karte kommt.
     const back = t.open();

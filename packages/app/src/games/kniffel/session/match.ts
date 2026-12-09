@@ -1,9 +1,7 @@
 import type { BotProfile } from '@kniffel/bots';
-import type { Rng } from '@spieltisch/core';
+import { BOT_NAMES, newScoreboard, recordScore, type Rng, type Scoreboard } from '@spieltisch/core';
 import {
   applyAction,
-  newScoreboard,
-  recordGame,
   scoreGame,
   sheetTotals,
   startGame,
@@ -11,7 +9,6 @@ import {
   type GameEvent,
   type GameScore,
   type GameState,
-  type Scoreboard,
 } from '@kniffel/engine';
 
 /** Statt einer festen Stufe wählt jede Partie die passende Sprosse der Leiter. */
@@ -20,7 +17,6 @@ export const DYNAMIC = 'dynamisch';
 /** Der Mensch sitzt immer auf Platz 0, die Bots folgen im Uhrzeigersinn. */
 export const HUMAN = 0;
 export const MAX_BOTS = 5;
-const BOT_NAMES = ['Karl', 'Greta', 'Otto', 'Ilse', 'Bruno'];
 
 /** Eine laufende Sitzung samt aktueller Partie. Reine Daten, damit sie gespeichert werden kann. */
 export interface Match {
@@ -42,13 +38,13 @@ export interface Match {
 export function createMatch(level: string, profile: BotProfile, bots: number, rng: Rng): Match {
   const names = ['Du', ...BOT_NAMES.slice(0, bots)];
   const board = newScoreboard(names.length, rng);
-  const state = startGame({ playerCount: names.length, starter: board.starter }, rng);
+  const state = startGame({ playerCount: names.length, starter: board.first }, rng);
   return { level, profile, names, board, state, myRounds: [], result: null, ratingChange: null };
 }
 
 /** Die nächste Partie; `profile` sind die Gegner, im dynamischen Modus neu gewählt. */
 export function nextGame(match: Match, profile: BotProfile, rng: Rng): Match {
-  const state = startGame({ playerCount: match.names.length, starter: match.board.starter }, rng);
+  const state = startGame({ playerCount: match.names.length, starter: match.board.first }, rng);
   return { ...match, profile, state, myRounds: [], result: null, ratingChange: null };
 }
 
@@ -71,13 +67,24 @@ export function advance(
     return { match: { ...match, state, myRounds }, events };
   }
   const result = scoreGame(state);
-  const board = recordGame(match.board, result.placementPoints);
+  const board = recordScore(match.board, result.placementPoints);
   return { match: { ...match, state, myRounds, result, board }, events };
+}
+
+/** Bis Phase 5 hieß der Spielstand `{ game, starter }`; gespeicherte Partien bleiben lesbar. */
+function migrateBoard(match: Partial<Match> | null): Partial<Match> | null {
+  const board = match?.board as
+    (Partial<Scoreboard> & { game?: number; starter?: number }) | undefined;
+  if (match === null || board === undefined || board.first !== undefined) return match;
+  return {
+    ...match,
+    board: { totals: board.totals ?? [], round: board.game ?? 1, first: board.starter ?? 0 },
+  };
 }
 
 /** Prüft einen gespeicherten Stand grob; Unbrauchbares wird verworfen. */
 export function parseMatch(data: unknown): Match | null {
-  const match = data as Partial<Match> | null;
+  const match = migrateBoard(data as Partial<Match> | null);
   const players = match?.names?.length;
   const usable =
     players !== undefined &&

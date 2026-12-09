@@ -1,8 +1,11 @@
-import { MAX_NAME_LENGTH, ROOM_CODE_LENGTH } from '@blanko/protocol';
+import { MAX_NAME_LENGTH, ROOM_CODE_LENGTH } from '@spieltisch/protocol';
 import { useState } from 'react';
-import { validName, validRoomCode, type Entry, type OnlineMemory } from '../session/online.ts';
+import { validName, validRoomCode, type Entry, type OnlineMemory } from './online.ts';
 
 interface OnlineStartProps {
+  /** Kennung und Name des Spiels, für das ein Raum erstellt wird. */
+  readonly game: string;
+  readonly gameName: string;
   /** Raumcode aus einem Einladungslink, sonst leer. */
   readonly invitedTo: string;
   readonly memory: OnlineMemory;
@@ -11,7 +14,14 @@ interface OnlineStartProps {
 }
 
 /** Online spielen: Namen eingeben, dann Raum erstellen, mit Code beitreten oder zurück an den Tisch. */
-export function OnlineStart({ invitedTo, memory, onEnter, onBack }: OnlineStartProps) {
+export function OnlineStart({
+  game,
+  gameName,
+  invitedTo,
+  memory,
+  onEnter,
+  onBack,
+}: OnlineStartProps) {
   const [name, setName] = useState(memory.name);
   const [code, setCode] = useState(invitedTo);
   const validated = validName(name);
@@ -19,7 +29,7 @@ export function OnlineStart({ invitedTo, memory, onEnter, onBack }: OnlineStartP
   const { seat } = memory;
   return (
     <div className="screen start">
-      <p className="title">Online</p>
+      <p className="title">{gameName} online</p>
       <p className="subtitle">Mit Freunden an einem Tisch; freie Plätze übernehmen Bots.</p>
       {seat === null || invitedTo !== '' ? null : (
         <>
@@ -60,7 +70,8 @@ export function OnlineStart({ invitedTo, memory, onEnter, onBack }: OnlineStartP
               className="main-button primary"
               disabled={validated === null}
               onClick={() => {
-                if (validated !== null) onEnter({ type: 'create', name: validated }, validated);
+                if (validated !== null)
+                  onEnter({ type: 'create', game, name: validated }, validated);
               }}
             >
               Raum erstellen

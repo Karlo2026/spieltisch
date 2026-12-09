@@ -26,7 +26,7 @@ export interface TestPart {
 }
 
 const bot = (greed: number): BotSeat<TestState, TestAction, TestEvent> => ({
-  choose(_view, legal, rng) {
+  decide(_view, legal, rng) {
     const [one, two] = legal;
     return two !== undefined && rng.next() < greed ? two : (one as TestAction);
   },
