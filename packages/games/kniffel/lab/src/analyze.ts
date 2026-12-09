@@ -8,7 +8,8 @@ import {
   startGame,
   type Category,
 } from '@kniffel/engine';
-import { botFor, type Entrant } from '@kniffel/sim';
+import { botFor } from '@kniffel/bots';
+import type { Entrant } from './runner.ts';
 import { loadTable } from './table-file.ts';
 
 const KINDS = [

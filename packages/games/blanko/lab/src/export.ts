@@ -2,7 +2,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import type { BotProfile } from '@blanko/bots';
 import { tournament, type RunOptions } from './commands.ts';
-import type { Entrant } from './entrant.ts';
+import type { Entrant } from '@spieltisch/core';
 import type { RunResult } from './report.ts';
 
 /**
@@ -39,8 +39,8 @@ export interface AppProfiles {
 
 const APP_PROFILES_FILE = join(import.meta.dirname, '..', '..', 'app', 'public', 'profiles.json');
 
-function profileOf(entrant: Entrant): BotProfile {
-  if (entrant.kind !== 'profile')
+function profileOf(entrant: Entrant<BotProfile>): BotProfile {
+  if (entrant.profile === null)
     throw new Error(`${entrant.id} ist kein Profil und kann nicht exportiert werden`);
   return entrant.profile;
 }
@@ -51,8 +51,8 @@ function profileOf(entrant: Entrant): BotProfile {
  * Großmeister) gehören nicht zur Leiter des dynamischen Modus.
  */
 export async function buildAppProfiles(
-  ladder: readonly Entrant[],
-  extras: readonly Entrant[],
+  ladder: readonly Entrant<BotProfile>[],
+  extras: readonly Entrant<BotProfile>[],
   levelIds: readonly string[],
   playersPerTable: number,
   options: RunOptions,

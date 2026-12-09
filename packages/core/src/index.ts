@@ -11,3 +11,13 @@ export {
 } from './rating.ts';
 export { createRng, type Rng } from './rng.ts';
 export { createStore, type KeyValueStorage, type Store } from './store.ts';
+export {
+  playMatch,
+  type BotSeat,
+  type Entrant,
+  type GameModule,
+  type SimKit,
+  type Standing,
+  type StartOptions,
+} from './game.ts';
+export { shuffle } from './shuffle.ts';

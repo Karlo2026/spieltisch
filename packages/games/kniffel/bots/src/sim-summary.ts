@@ -1,4 +1,4 @@
-import { ROUNDS, type EntrantTally } from './tally.ts';
+import { ROUNDS, type EntrantTally } from './sim-tally.ts';
 
 const BIN_WIDTH = 10;
 

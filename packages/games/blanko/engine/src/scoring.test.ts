@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ALL_CARD_IDS, cardOf, rankPoints } from './cards.ts';
 import { createRng } from '@spieltisch/core';
 import { handPoints, scoreRound } from './scoring.ts';
-import { shuffle } from './shuffle.ts';
+import { shuffle } from '@spieltisch/core';
 import { card, scenario } from './test-support.ts';
 
 describe('Punkte einer Hand', () => {

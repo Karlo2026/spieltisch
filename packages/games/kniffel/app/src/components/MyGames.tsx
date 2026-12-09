@@ -1,5 +1,5 @@
 import { CATEGORIES } from '@kniffel/engine';
-import { CATEGORY_LABELS, type EntrantSummary } from '@kniffel/sim';
+import { CATEGORY_LABELS, type EntrantSummary } from '@kniffel/bots';
 import type { Stats } from '../session/stats.ts';
 import { signed } from '../session/texts.ts';
 

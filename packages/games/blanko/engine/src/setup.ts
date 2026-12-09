@@ -3,7 +3,7 @@ import { everyoneMask, learn, playerMask, type Knowledge } from './knowledge.ts'
 import { at } from './list.ts';
 import type { Rng } from '@spieltisch/core';
 import { RULES } from './rules.ts';
-import { shuffle } from './shuffle.ts';
+import { shuffle } from '@spieltisch/core';
 import {
   BOTTOM_SLOTS,
   INITIAL_HAND_SIZE,

@@ -1,5 +1,5 @@
 import { CATEGORIES } from '@kniffel/engine';
-import { CATEGORY_LABELS, type EntrantSummary, type RunResult } from '@kniffel/sim';
+import { CATEGORY_LABELS, type EntrantSummary, type RunResult } from '@kniffel/bots';
 import { useState } from 'react';
 import { BarChart } from './BarChart.tsx';
 import { Choices } from './Choices.tsx';

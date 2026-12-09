@@ -1,7 +1,8 @@
 import { MAX_PLAYERS, MIN_PLAYERS } from '@blanko/engine';
-import { splitIntoChunks, type ChunkTask } from './chunk.ts';
-import type { Entrant } from './entrant.ts';
-import { runChunks } from './parallel.ts';
+import type { BotProfile } from '@blanko/bots';
+import type { Entrant } from '@spieltisch/core';
+import { splitIntoChunks, type ChunkTask } from '@spieltisch/sim';
+import { runner } from './runner.ts';
 
 /** Mittelwert und Standardfehler der Platzierungspunkte eines Herausforderers. */
 export interface Fitness {
@@ -17,15 +18,15 @@ export interface Fitness {
  * deshalb lassen sich Kandidaten einer Generation fair vergleichen.
  */
 export async function measureChallenger(
-  challenger: Entrant,
-  champion: Entrant,
+  challenger: Entrant<BotProfile>,
+  champion: Entrant<BotProfile>,
   games: number,
   seed: number,
   workers: number,
 ): Promise<Fitness> {
   const counts = Array.from({ length: MAX_PLAYERS - MIN_PLAYERS + 1 }, (_, i) => MIN_PLAYERS + i);
   const perCount = Math.max(1, Math.round(games / counts.length));
-  const tasks: ChunkTask[] = counts.flatMap((playerCount) =>
+  const tasks: ChunkTask<BotProfile>[] = counts.flatMap((playerCount) =>
     splitIntoChunks(
       {
         entrants: [challenger, champion],
@@ -38,7 +39,9 @@ export async function measureChallenger(
       seed * 31 + playerCount,
     ),
   );
-  const points = (await runChunks(tasks, workers)).map((record) => record.placementPoints[0] ?? 0);
+  const points = (await runner.runTasks(tasks, workers))
+    .flat()
+    .map((record) => record.placementPoints[0] ?? 0);
   const mean = points.reduce((a, b) => a + b, 0) / points.length;
   const variance =
     points.reduce((sum, p) => sum + (p - mean) ** 2, 0) / Math.max(1, points.length - 1);

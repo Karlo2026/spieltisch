@@ -1,8 +1,8 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import type { BotProfile } from '@kniffel/bots';
-import { tournament, type RunResult } from '@kniffel/sim';
-import { execute } from './parallel.ts';
+import type { RunResult } from '@kniffel/bots';
+import { execute, tournament } from './runner.ts';
 import { availableProfileIds, loadEntrant } from './profile-store.ts';
 
 const APP_PROFILES = join(import.meta.dirname, '..', '..', 'app', 'public', 'profiles.json');
@@ -37,7 +37,7 @@ export async function buildAppProfiles(
     .map(loadEntrant);
   const result = await execute(tournament(entrants, players, games, seed), workers);
   const ladder = entrants.map((entrant) => {
-    if (entrant.kind !== 'profile') throw new Error('Die Leiter besteht nur aus Profilen');
+    if (entrant.profile === null) throw new Error('Die Leiter besteht nur aus Profilen');
     return { ...entrant.profile, rating: result.elo?.[entrant.id] ?? null };
   });
   const levels = LEVELS.map(({ key, label, height }) => {

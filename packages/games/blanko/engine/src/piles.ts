@@ -2,7 +2,7 @@ import type { CardId } from './cards.ts';
 import { forgetAll } from './knowledge.ts';
 import type { Rng } from '@spieltisch/core';
 import { RULES } from './rules.ts';
-import { shuffle } from './shuffle.ts';
+import { shuffle } from '@spieltisch/core';
 import type { GameState } from './state.ts';
 
 type Piles = Pick<GameState, 'drawPile' | 'discardPile' | 'knowledge'>;

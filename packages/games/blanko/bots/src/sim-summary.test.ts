@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { RoundRecord } from './chunk.ts';
-import { summarize } from './stats.ts';
+import { summarize, type RoundRecord } from './sim-summary.ts';
 
 const rounds: RoundRecord[] = [
   {

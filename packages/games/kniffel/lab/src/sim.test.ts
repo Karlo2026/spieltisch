@@ -1,22 +1,16 @@
+import { emptyTally, summarize, toCsv, toMarkdown } from '@kniffel/bots';
 import { CATEGORIES } from '@kniffel/engine';
+import { runChunk, splitIntoChunks } from '@spieltisch/sim';
+import { kniffelGame } from '@kniffel/bots';
 import { describe, expect, it } from 'vitest';
-import { runChunk, splitIntoChunks } from './chunk.ts';
-import { fitElo } from '@spieltisch/core';
-import { builtinEntrant, type Entrant } from './entrant.ts';
-import { seatsForGame } from './line-up.ts';
-import { toCsv, toMarkdown } from './report.ts';
-import { simulation, tournament, type Run } from './run.ts';
-import { summarize } from './summary.ts';
-import { emptyTally } from './tally.ts';
+import { loadEntrant } from './profile-store.ts';
+import { simulation, tournament, type Entrant } from './runner.ts';
 
-const builtin = (id: string): Entrant => {
-  const entrant = builtinEntrant(id);
-  if (entrant === null) throw new Error(id);
-  return entrant;
-};
+const builtin = (id: string): Entrant => loadEntrant(id);
 const random = builtin('zufall');
 const greedy = builtin('gierig');
-const compute = (run: Run) => run.finish(run.tasks.map((task) => runChunk(task)));
+const compute = (run: ReturnType<typeof simulation>) =>
+  run.finish(run.tasks.map((task) => runChunk(kniffelGame, task, null)));
 const sum = (values: readonly number[]) => values.reduce((a, b) => a + b, 0);
 
 describe('Pakete', () => {
@@ -89,28 +83,5 @@ describe('Turnier', () => {
     expect(() => tournament([random], 4, 1, 1)).toThrow();
     expect(() => tournament([random, greedy], 1, 1, 1)).toThrow();
     expect(() => simulation([], 1, 1)).toThrow();
-  });
-});
-
-describe('Elo und Besetzung', () => {
-  it('gibt gleich starken die Mitte und 10:1 rund 400 Punkte Abstand', () => {
-    expect(
-      fitElo([
-        [0, 5],
-        [5, 0],
-      ]),
-    ).toEqual([1500, 1500]);
-    const [a, b] = fitElo([
-      [0, 10_000],
-      [1000, 0],
-    ]);
-    expect((a ?? 0) - (b ?? 0)).toBeCloseTo(400, 0);
-  });
-
-  it('setzt bei zu wenigen Teilnehmern jeden mindestens einmal', () => {
-    const rng = { next: () => 0.5, nextInt: (n: number) => n - 1 };
-    const seats = seatsForGame({ kind: 'rotating', entrantCount: 2, playerCount: 4 }, rng);
-    expect(seats).toHaveLength(4);
-    expect(new Set(seats)).toEqual(new Set([0, 1]));
   });
 });

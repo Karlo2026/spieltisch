@@ -1,5 +1,5 @@
-import { builtinEntrant, resultFiles, runChunk } from '@kniffel/sim';
-import type { Entrant } from '@kniffel/sim';
+import { kniffelGame, resultFiles } from '@kniffel/bots';
+import { runChunk } from '@spieltisch/sim';
 import { describe, expect, it } from 'vitest';
 import { runInWorkers, type PoolRequest, type PoolResponse, type WorkerLike } from './sim-pool.ts';
 import { buildRun, parseSeed, workerCount, type SimRecord } from './sim-run.ts';
@@ -14,7 +14,10 @@ function fakeWorker(log: number[] = []): WorkerLike {
     postMessage(message: PoolRequest) {
       setTimeout(() => {
         log.push(message.index);
-        const response: PoolResponse = { index: message.index, tally: runChunk(message.task) };
+        const response: PoolResponse = {
+          index: message.index,
+          tally: runChunk(kniffelGame, message.task, null),
+        };
         worker.onmessage?.({ data: response });
       }, 0);
     },
@@ -23,12 +26,12 @@ function fakeWorker(log: number[] = []): WorkerLike {
 }
 
 const settings = { seats: ['zufall', 'gierig'], games: 450, seed: 3 };
-const gierig = builtinEntrant('gierig') as Entrant;
+const gierig = { id: 'gierig', profile: null };
 
 describe('Worker-Pool', () => {
   it('liefert mit 1 und 4 Workern dieselben Dateien wie die direkte Rechnung', async () => {
     const run = () => buildRun(settings, []);
-    const direct = run().finish(run().tasks.map((task) => runChunk(task)));
+    const direct = run().finish(run().tasks.map((task) => runChunk(kniffelGame, task, null)));
     for (const count of [1, 4]) {
       const result = await runInWorkers(
         run(),

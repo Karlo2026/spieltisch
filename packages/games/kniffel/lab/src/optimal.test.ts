@@ -1,16 +1,15 @@
 import { readFileSync } from 'node:fs';
 import { encodeValues, solveValues } from '@kniffel/bots';
 import { RULES } from '@kniffel/engine';
-import { simulation } from '@kniffel/sim';
 import { afterAll, describe, expect, it } from 'vitest';
 import { analyze, analysisReport } from './analyze.ts';
 import { buildAppProfiles } from './export.ts';
 import { ladderProfiles } from './ladder.ts';
-import { closeWorkers, DEFAULT_WORKERS, execute } from './parallel.ts';
+import { DEFAULT_WORKERS, execute, runner, simulation } from './runner.ts';
 import { loadEntrant } from './profile-store.ts';
 import { loadTable, TABLE_PATH } from './table-file.ts';
 
-afterAll(closeWorkers);
+afterAll(() => runner.close());
 
 describe('Tabelle', () => {
   it('im Repo passt zum Code (sonst: npm run lab -- solve)', () => {
@@ -30,7 +29,7 @@ describe('Tabelle', () => {
 describe('ladder, export, analyze', () => {
   it('schwächt schrittweise und endet beim Ausgangsprofil', () => {
     const entrant = loadEntrant('optimal');
-    if (entrant.kind !== 'profile' || entrant.profile.type !== 'optimal') throw new Error();
+    if (entrant.profile?.type !== 'optimal') throw new Error();
     const rungs = ladderProfiles(entrant.profile, 4);
     const temperatures = rungs.map((r) => r.temperature);
     expect(temperatures).toEqual([...temperatures].sort((a, b) => b - a));

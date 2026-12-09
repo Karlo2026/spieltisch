@@ -1,4 +1,4 @@
-import { playGame, type Bot } from '@kniffel/bots';
+import type { GameEvent } from '@kniffel/engine';
 import type { Rng } from '@spieltisch/core';
 import {
   CATEGORIES,
@@ -6,15 +6,22 @@ import {
   scoreGame,
   sheetTotals,
   startGame,
+  type GameState,
   type PlayerId,
 } from '@kniffel/engine';
-import { add, type Tally } from './tally.ts';
+import { add, type Tally } from './sim-tally.ts';
+
+/** Spielt die Partie bis zum Ende und meldet jede Aktion an `observe`. */
+export type PlayOut = (
+  start: GameState,
+  observe: (events: readonly GameEvent[], state: GameState) => void,
+) => GameState;
 
 /** Spielt eine Partie und zählt sie mit. `seats[platz]` ist der Index des Teilnehmers. */
 export function playAndCount(
   tally: Tally,
   seats: readonly number[],
-  bots: readonly Bot[],
+  playOut: PlayOut,
   starter: PlayerId,
   rng: Rng,
 ): void {
@@ -27,7 +34,7 @@ export function playAndCount(
   const totals = seats.map(() => 0);
 
   const start = startGame({ playerCount: seats.length, starter }, rng);
-  const end = playGame(start, bots, rng, (events, state) => {
+  const end = playOut(start, (events, state) => {
     for (const event of events) {
       if (event.type !== 'scored' && event.type !== 'struck') continue;
       const { player } = event;

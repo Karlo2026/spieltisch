@@ -1,4 +1,4 @@
-import { resultFiles } from '@kniffel/sim';
+import { resultFiles } from '@kniffel/bots';
 import type { SimRecord } from './sim-run.ts';
 
 export type ExportFormat = 'csv' | 'json';

@@ -46,3 +46,14 @@ export function expectInteger(value: unknown, path: string, min: number, max: nu
   if (!Number.isInteger(number)) throw new ValidationError(`${path}: ganze Zahl erwartet`);
   return number;
 }
+
+/** Nur diese Felder sind erlaubt; alles Weitere gilt als unbekannt und wird abgelehnt. */
+export function expectKeys(
+  raw: Record<string, unknown>,
+  allowed: readonly string[],
+  path: string,
+): void {
+  for (const key of Object.keys(raw)) {
+    if (!allowed.includes(key)) throw new ValidationError(`${path}.${key}: unbekanntes Feld`);
+  }
+}

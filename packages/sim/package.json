@@ -1,17 +1,21 @@
 {
-  "name": "@kniffel/sim",
+  "name": "@spieltisch/sim",
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "exports": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./node": "./src/node/index.ts"
+  },
   "scripts": {
     "test": "vitest run",
     "lint": "eslint .",
     "typecheck": "tsc -p ."
   },
   "dependencies": {
-    "@kniffel/bots": "*",
-    "@kniffel/engine": "*",
     "@spieltisch/core": "*"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.2"
   }
 }

@@ -1,12 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseProfileFile } from '@kniffel/bots';
-import { resultFiles, simulation, type Entrant } from '@kniffel/sim';
+import { resultFiles } from '@kniffel/bots';
 import { afterAll, expect, it } from 'vitest';
-import { closeWorkers, execute } from './parallel.ts';
+import { execute, runner, simulation, type Entrant } from './runner.ts';
 import { loadEntrant } from './profile-store.ts';
 
-afterAll(closeWorkers);
+afterAll(() => runner.close());
 
 /**
  * Die App baut ihre Läufe aus `profiles.json`, das Labor aus den Profildateien. Gleicher Seed muss
@@ -16,7 +16,7 @@ it('gleicher Seed ergibt in der App-Zusammenstellung dieselben Dateien wie im La
   const file = join(import.meta.dirname, '..', '..', 'app', 'public', 'profiles.json');
   const { levels } = parseProfileFile(JSON.parse(readFileSync(file, 'utf8')));
   for (const level of levels) {
-    const app: Entrant = { kind: 'profile', id: level.profile.id, profile: level.profile };
+    const app: Entrant = { id: level.profile.id, profile: level.profile };
     const lab = loadEntrant(level.profile.id);
     const gierig = loadEntrant('gierig');
     const fromApp = await execute(simulation([app, gierig, app], 300, 5), 1);

@@ -1,5 +1,5 @@
 import type { Level } from '@kniffel/bots';
-import type { EntrantSummary } from '@kniffel/sim';
+import type { EntrantSummary } from '@kniffel/bots';
 import { useEffect, useRef, useState } from 'react';
 import { exportFile, shareFile, type ExportFormat } from '../session/sim-export.ts';
 import {

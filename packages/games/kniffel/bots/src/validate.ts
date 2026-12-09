@@ -40,3 +40,14 @@ export function expectPermutation<T>(value: unknown, path: string, allowed: read
     return found;
   });
 }
+
+/** Nur diese Felder sind erlaubt; alles Weitere gilt als unbekannt und wird abgelehnt. */
+export function expectKeys(
+  raw: Record<string, unknown>,
+  allowed: readonly string[],
+  path: string,
+): void {
+  for (const key of Object.keys(raw)) {
+    if (!allowed.includes(key)) throw new ValidationError(`${path}.${key}: unbekanntes Feld`);
+  }
+}

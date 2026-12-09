@@ -1,7 +1,7 @@
 import { ALL_CARD_IDS, cardOf, rankPoints, type Card, type CardId } from './cards.ts';
 import { everyoneMask, learn, playerMask, type Knowledge } from './knowledge.ts';
 import type { Rng } from '@spieltisch/core';
-import { shuffle } from './shuffle.ts';
+import { shuffle } from '@spieltisch/core';
 import type { GameState, Hand, Phase, Slot } from './state.ts';
 import type { PlayerView } from './view.ts';
 

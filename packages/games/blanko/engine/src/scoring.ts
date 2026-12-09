@@ -1,7 +1,7 @@
 import { ALL_CARD_IDS, cardOf, rankPoints, type CardId, type Rank } from './cards.ts';
 import { at } from './list.ts';
 import { placementPointsByPlace, type Rng } from '@spieltisch/core';
-import { shuffle } from './shuffle.ts';
+import { shuffle } from '@spieltisch/core';
 import type { GameState, Hand, PlayerId } from './state.ts';
 
 export interface RoundScore {

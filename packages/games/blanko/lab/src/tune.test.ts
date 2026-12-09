@@ -4,7 +4,8 @@ import { loadEntrant } from './profile-store.ts';
 import { tune } from './tune.ts';
 
 const basis = loadEntrant('basis');
-if (basis.kind !== 'profile') throw new Error('basis muss ein Profil sein');
+const basisProfile = basis.profile;
+if (basisProfile === null) throw new Error('basis muss ein Profil sein');
 
 describe('measureChallenger', () => {
   it('misst gegen sich selbst etwa 0 und gegen den Zufall klar positiv', async () => {
@@ -26,15 +27,15 @@ describe('tune', () => {
   };
 
   it('liefert ein getuntes Profil mit Verlauf und ist reproduzierbar', async () => {
-    const result = await tune(basis.profile, options);
+    const result = await tune(basisProfile, options);
     expect(result.history).toHaveLength(2);
     expect(result.tuned.id).toBe('basis-getunt');
     expect(result.tuned.rule.knockThresholds).toHaveLength(5);
-    expect(await tune(basis.profile, options)).toEqual(result);
+    expect(await tune(basisProfile, options)).toEqual(result);
   });
 
   it('übernimmt einen Kandidaten nur bei signifikantem Vorsprung', async () => {
-    const result = await tune(basis.profile, { ...options, method: 'random' });
+    const result = await tune(basisProfile, { ...options, method: 'random' });
     for (const generation of result.history) {
       expect(generation.accepted).toBe(
         generation.confirmation.mean > 2 * generation.confirmation.standardError,

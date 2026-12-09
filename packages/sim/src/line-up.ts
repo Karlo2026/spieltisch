@@ -1,4 +1,4 @@
-import type { Rng } from '@spieltisch/core';
+import { shuffle, type Rng } from '@spieltisch/core';
 
 /**
  * Wer an welchem Platz sitzt, als Index in die Teilnehmerliste.
@@ -7,15 +7,6 @@ import type { Rng } from '@spieltisch/core';
 export type SeatPlan =
   | { readonly kind: 'fixed'; readonly seats: readonly number[] }
   | { readonly kind: 'rotating'; readonly entrantCount: number; readonly playerCount: number };
-
-function shuffle<T>(items: readonly T[], rng: Rng): T[] {
-  const result = [...items];
-  for (let i = result.length - 1; i > 0; i--) {
-    const j = rng.nextInt(i + 1);
-    [result[i], result[j]] = [result[j] as T, result[i] as T];
-  }
-  return result;
-}
 
 export function seatsForGame(plan: SeatPlan, rng: Rng): readonly number[] {
   if (plan.kind === 'fixed') return plan.seats;

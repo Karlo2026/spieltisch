@@ -1,17 +1,6 @@
-import { mkdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
-import type { Summary } from './stats.ts';
+import type { BlankoResult } from './commands.ts';
 
-/** Alles, was ein Lauf festhält. Bewusst ohne Laufzeit, damit gleicher Seed gleiche Dateien ergibt. */
-export interface RunResult {
-  readonly command: 'simulate' | 'tournament';
-  readonly options: Readonly<Record<string, unknown>>;
-  readonly summary: Summary;
-  /** Elo je Teilnehmer, nur beim Turnier. */
-  readonly elo?: Readonly<Record<string, number>>;
-}
-
-const RESULTS_DIR = join(import.meta.dirname, '..', 'results');
+export type RunResult = BlankoResult;
 
 const fixed = (value: number, digits: number): string => value.toFixed(digits);
 const percent = (value: number | null): string =>
@@ -65,21 +54,6 @@ export function toMarkdown(result: RunResult): string {
     ...table,
     '',
   ].join('\n');
-}
-
-/** Schreibt die Dateien eines Laufs in einen eigenen Ordner und liefert dessen Pfad. */
-export function writeRunFiles(
-  command: string,
-  seed: number,
-  files: Readonly<Record<string, string>>,
-): string {
-  const stamp = new Date().toISOString().replace(/[-:]/g, '').replace('T', '-').slice(0, 15);
-  const dir = join(RESULTS_DIR, `${command}-seed${String(seed)}-${stamp}`);
-  mkdirSync(dir, { recursive: true });
-  for (const [name, content] of Object.entries(files)) {
-    writeFileSync(join(dir, name), content);
-  }
-  return dir;
 }
 
 export function resultFiles(result: RunResult): Record<string, string> {

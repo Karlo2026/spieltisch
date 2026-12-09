@@ -3,9 +3,11 @@ import {
   expectNumber,
   expectRecord,
   expectString,
+  parseAction,
   ValidationError,
+  expectKeys,
 } from '@blanko/bots';
-import type { Action, GameEvent, PlayerView, RoundScore } from '@blanko/engine';
+import type { GameEvent, PlayerView, RoundScore } from '@blanko/engine';
 import {
   MAX_NAME_LENGTH,
   ROOM_CODE_ALPHABET,
@@ -21,13 +23,6 @@ import {
 const MAX_INDEX = 63;
 const ROOM_CODE_PATTERN = new RegExp(`^[${ROOM_CODE_ALPHABET}]{${String(ROOM_CODE_LENGTH)}}$`);
 const TOKEN_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-
-/** Nur diese Felder sind erlaubt; alles Weitere gilt als unbekannt und wird abgelehnt. */
-function expectKeys(raw: Record<string, unknown>, allowed: readonly string[], path: string): void {
-  for (const key of Object.keys(raw)) {
-    if (!allowed.includes(key)) throw new ValidationError(`${path}.${key}: unbekanntes Feld`);
-  }
-}
 
 const index = (value: unknown, path: string): number => expectInteger(value, path, 0, MAX_INDEX);
 
@@ -57,40 +52,6 @@ function parseToken(value: unknown, path: string): string {
     throw new ValidationError(`${path}: ungültiger Schlüssel`);
   }
   return value;
-}
-
-/** Ein Zug, wie ihn die Engine kennt; ob er erlaubt ist, entscheidet erst der Server. */
-function parseAction(value: unknown, path = 'action'): Action {
-  const raw = expectRecord(value, path);
-  switch (raw.type) {
-    case 'draw':
-    case 'knock':
-    case 'discardDrawn':
-      expectKeys(raw, ['type'], path);
-      return { type: raw.type };
-    case 'matchDiscard':
-    case 'keep':
-    case 'peekOwn':
-      expectKeys(raw, ['type', 'slot'], path);
-      return { type: raw.type, slot: index(raw.slot, `${path}.slot`) };
-    case 'peekOpponent':
-      expectKeys(raw, ['type', 'target', 'targetSlot'], path);
-      return {
-        type: raw.type,
-        target: index(raw.target, `${path}.target`),
-        targetSlot: index(raw.targetSlot, `${path}.targetSlot`),
-      };
-    case 'blindSwap':
-      expectKeys(raw, ['type', 'slot', 'target', 'targetSlot'], path);
-      return {
-        type: raw.type,
-        slot: index(raw.slot, `${path}.slot`),
-        target: index(raw.target, `${path}.target`),
-        targetSlot: index(raw.targetSlot, `${path}.targetSlot`),
-      };
-    default:
-      throw new ValidationError(`${path}.type: unbekannter Zug`);
-  }
 }
 
 /** Prüft eine eingehende Nachricht vollständig; der Server traut nichts, was ein Browser schickt. */

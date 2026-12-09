@@ -1,5 +1,14 @@
-import type { Level } from '@kniffel/bots';
-import { builtinEntrant, simulation, type Entrant, type Run, type RunResult } from '@kniffel/sim';
+import {
+  BUILTIN_IDS,
+  kniffelGame,
+  type BotProfile,
+  type KniffelSummary,
+  type Level,
+  type RunResult,
+  type Tally,
+} from '@kniffel/bots';
+import type { Entrant } from '@spieltisch/core';
+import { simulation, type Run } from '@spieltisch/sim';
 import { runInWorkers, type WorkerLike } from './sim-pool.ts';
 
 export const GAME_COUNTS = [1000, 10_000, 100_000] as const;
@@ -19,19 +28,21 @@ export interface SimRecord {
   readonly result: RunResult;
 }
 
-function entrantFor(id: string, levels: readonly Level[]): Entrant {
+function entrantFor(id: string, levels: readonly Level[]): Entrant<BotProfile> {
   const level = levels.find((l) => l.profile.id === id);
-  const entrant = level
-    ? ({ kind: 'profile', id, profile: level.profile } as const)
-    : builtinEntrant(id);
-  if (entrant === null) throw new Error(`Unbekannter Teilnehmer: ${id}`);
-  return entrant;
+  if (level) return { id, profile: level.profile };
+  if (!BUILTIN_IDS.some((builtin) => builtin === id))
+    throw new Error(`Unbekannter Teilnehmer: ${id}`);
+  return { id, profile: null };
 }
 
-/** Derselbe Lauf wie `npm run lab -- simulate --seats … --games … --seed …`. */
-export function buildRun(settings: SimSettings, levels: readonly Level[]): Run {
+/** Derselbe Lauf wie `npm run lab -- kniffel simulate --seats … --games … --seed …`. */
+export function buildRun(
+  settings: SimSettings,
+  levels: readonly Level[],
+): Run<BotProfile, Tally, KniffelSummary> {
   const seats = settings.seats.map((id) => entrantFor(id, levels));
-  return simulation(seats, settings.games, settings.seed);
+  return simulation(kniffelGame, seats, settings.games, settings.seed);
 }
 
 /** Wie viele Worker sinnvoll sind: einer weniger als Kerne, damit die Oberfläche flüssig bleibt. */

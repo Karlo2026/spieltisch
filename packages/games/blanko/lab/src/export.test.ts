@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import type { Entrant } from './entrant.ts';
+import type { Entrant } from '@spieltisch/core';
+import type { BotProfile } from '@blanko/bots';
 import { buildAppProfiles } from './export.ts';
 import { ladderProfiles } from './ladder.ts';
 import { loadEntrant } from './profile-store.ts';
 
 const base = loadEntrant('basis-getunt');
-if (base.kind !== 'profile') throw new Error('basis-getunt muss ein Profil sein');
-const ladder: Entrant[] = ladderProfiles(base.profile, 4).map((profile) => ({
-  kind: 'profile',
+if (base.profile === null) throw new Error('basis-getunt muss ein Profil sein');
+const ladder: Entrant<BotProfile>[] = ladderProfiles(base.profile, 4).map((profile) => ({
   id: profile.id,
   profile,
 }));

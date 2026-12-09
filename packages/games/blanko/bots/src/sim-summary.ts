@@ -1,4 +1,16 @@
-import type { RoundRecord } from './chunk.ts';
+/** Ergebnis einer Runde, so knapp, dass hunderttausende in den Speicher passen. */
+export interface RoundRecord {
+  /** Teilnehmer-Index je Platz. */
+  readonly seats: readonly number[];
+  readonly placementPoints: readonly number[];
+  readonly handPoints: readonly number[];
+  /** Plätze in Platzierungsreihenfolge. */
+  readonly ranking: readonly number[];
+  readonly knocker: number | null;
+  readonly turns: number;
+  /** Runde nach dem Zuglimit ohne Klopfen abgebrochen und nach Stand gewertet. */
+  readonly aborted: boolean;
+}
 
 interface EntrantStats {
   readonly id: string;

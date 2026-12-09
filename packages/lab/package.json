@@ -1,0 +1,19 @@
+{
+  "name": "@spieltisch/lab",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": "./src/main.ts",
+  "scripts": {
+    "test": "vitest run",
+    "lint": "eslint .",
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@blanko/lab": "*",
+    "@kniffel/lab": "*"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.2"
+  }
+}

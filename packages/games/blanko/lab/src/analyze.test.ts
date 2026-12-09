@@ -17,8 +17,9 @@ describe('Tally', () => {
 
 describe('analyze', () => {
   const base = loadEntrant('basis-getunt');
-  if (base.kind !== 'profile') throw new Error('basis-getunt muss ein Profil sein');
-  const analysis = analyze(base.profile, 200, 1);
+  const baseProfile = base.profile;
+  if (baseProfile === null) throw new Error('basis-getunt muss ein Profil sein');
+  const analysis = analyze(baseProfile, 200, 1);
 
   it('sammelt Daten zu allen vier Fragen', () => {
     expect(analysis.knock.size).toBeGreaterThan(0);
@@ -28,7 +29,7 @@ describe('analyze', () => {
   });
 
   it('ist bei gleichem Seed reproduzierbar', () => {
-    expect(analyze(base.profile, 30, 5)).toEqual(analyze(base.profile, 30, 5));
+    expect(analyze(baseProfile, 30, 5)).toEqual(analyze(baseProfile, 30, 5));
   });
 
   it('schreibt einen Bericht mit allen vier Abschnitten', () => {

@@ -1,4 +1,5 @@
-import type { ChunkTask, Run, RunResult, Tally } from '@kniffel/sim';
+import type { BotProfile, KniffelSummary, RunResult, Tally } from '@kniffel/bots';
+import type { ChunkTask, Run } from '@spieltisch/sim';
 
 /** Das, was der Pool von einem Worker braucht; `Worker` im Browser erfüllt es. */
 export interface WorkerLike {
@@ -10,7 +11,7 @@ export interface WorkerLike {
 
 export interface PoolRequest {
   readonly index: number;
-  readonly task: ChunkTask;
+  readonly task: ChunkTask<BotProfile>;
 }
 export interface PoolResponse {
   readonly index: number;
@@ -23,7 +24,7 @@ export interface PoolResponse {
  * Worker ab: Es ist dasselbe wie im Labor.
  */
 export function runInWorkers(
-  run: Run,
+  run: Run<BotProfile, Tally, KniffelSummary>,
   spawn: () => WorkerLike,
   workerCount: number,
   onProgress: (done: number, total: number) => void,

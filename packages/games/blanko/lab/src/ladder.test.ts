@@ -3,10 +3,11 @@ import { ladderProfiles } from './ladder.ts';
 import { loadEntrant } from './profile-store.ts';
 
 const base = loadEntrant('basis-getunt');
-if (base.kind !== 'profile') throw new Error('basis-getunt muss ein Profil sein');
+const baseProfile = base.profile;
+if (baseProfile === null) throw new Error('basis-getunt muss ein Profil sein');
 
 describe('ladderProfiles', () => {
-  const ladder = ladderProfiles(base.profile, 5);
+  const ladder = ladderProfiles(baseProfile, 5);
 
   it('nummeriert die Sprossen von der schwächsten an', () => {
     expect(ladder.map((p) => p.id)).toEqual([
@@ -27,7 +28,7 @@ describe('ladderProfiles', () => {
 
   it('entspricht auf der obersten Sprosse dem Ausgangsprofil', () => {
     expect(ladder.at(-1)).toEqual({
-      ...base.profile,
+      ...baseProfile,
       id: 'leiter-05',
       name: 'Leiter 05',
       rating: null,

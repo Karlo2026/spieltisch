@@ -1,7 +1,6 @@
 import type { BotProfile } from '@kniffel/bots';
 import { createRng } from '@spieltisch/core';
-import { simulation } from '@kniffel/sim';
-import { execute } from './parallel.ts';
+import { execute, simulation } from './runner.ts';
 import { mutateParams } from './param-space.ts';
 
 export type RuleProfile = Extract<BotProfile, { type: 'rule' }>;
@@ -37,7 +36,7 @@ const SIGNIFICANCE = 2;
 
 /** Ø Endsumme allein am Tisch: Gegner ändern am Spiel des RuleBot nichts. */
 async function measure(profile: RuleProfile, games: number, seed: number, workers: number) {
-  const run = simulation([{ kind: 'profile', id: profile.id, profile }], games, seed);
+  const run = simulation([{ id: profile.id, profile }], games, seed);
   const [entrant] = (await execute(run, workers)).entrants;
   if (entrant === undefined) throw new Error('Messung ohne Ergebnis');
   return entrant.score;

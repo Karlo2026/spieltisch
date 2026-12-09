@@ -1,11 +1,11 @@
-// Kommandozeile des Labors. Aufruf aus dem Wurzelverzeichnis: npm run lab -- <befehl> [optionen]
+// Befehle des Kniffel-Labors. Aufruf aus dem Wurzelverzeichnis: npm run lab -- kniffel <befehl> [optionen]
 import { parseArgs } from 'node:util';
-import { resultFiles, simulation, toMarkdown, tournament, type Run } from '@kniffel/sim';
+import { resultFiles, toMarkdown } from '@kniffel/bots';
+import { list, positiveInt, writeRunFiles } from '@spieltisch/sim/node';
 import { analyze, analysisReport } from './analyze.ts';
 import { buildAppProfiles, writeAppProfiles } from './export.ts';
-import { writeRunFiles } from './files.ts';
 import { ladderProfiles } from './ladder.ts';
-import { closeWorkers, DEFAULT_WORKERS, execute } from './parallel.ts';
+import { DEFAULT_WORKERS, execute, runner, simulation, tournament } from './runner.ts';
 import { availableProfileIds, loadEntrant, saveProfile } from './profile-store.ts';
 import { solve } from './table-file.ts';
 import { tuneFiles } from './tune-report.ts';
@@ -13,22 +13,22 @@ import { tune } from './tune.ts';
 
 const USAGE = `Kniffel-Labor
 
-  npm run lab -- simulate   --seats basis,gierig [--games 10000]
-  npm run lab -- tournament [--profiles a,b,c] [--players 4] [--games 20000]
-  npm run lab -- tune       --profile basis [--generations 20] [--candidates 8] [--games 4000] [--save]
-  npm run lab -- solve
-  npm run lab -- ladder     [--profile optimal] [--steps 10]
-  npm run lab -- export     [--players 4] [--games 40000]
-  npm run lab -- analyze    [--profile basis-getunt] [--games 2000]
+  npm run lab -- kniffel simulate   --seats basis,gierig [--games 10000]
+  npm run lab -- kniffel tournament [--profiles a,b,c] [--players 4] [--games 20000]
+  npm run lab -- kniffel tune       --profile basis [--generations 20] [--candidates 8] [--games 4000] [--save]
+  npm run lab -- kniffel solve
+  npm run lab -- kniffel ladder     [--profile optimal] [--steps 10]
+  npm run lab -- kniffel export     [--players 4] [--games 40000]
+  npm run lab -- kniffel analyze    [--profile basis-getunt] [--games 2000]
 
 Für alle Befehle: [--seed 1] [--workers N]
 
-Profile liegen in packages/lab/profiles; „zufall“ und „gierig“ sind eingebaut.
+Profile liegen in packages/games/kniffel/lab/profiles; „zufall“ und „gierig“ sind eingebaut.
 Ohne --profiles spielt das Turnier mit allen Profilen und beiden eingebauten Bots.
-tune --save legt das Ergebnis als <profil>-getunt.json in packages/lab/profiles ab.
-solve berechnet die Tabelle des OptimalBot (packages/app/public/optimal.bin).
-ladder schreibt leiter-01 (schwächste) bis leiter-10 (unverändert) in packages/lab/profiles.
-export vermisst die Leiter und schreibt packages/app/public/profiles.json.`;
+tune --save legt das Ergebnis als <profil>-getunt.json in packages/games/kniffel/lab/profiles ab.
+solve berechnet die Tabelle des OptimalBot (packages/games/kniffel/app/public/optimal.bin).
+ladder schreibt leiter-01 (schwächste) bis leiter-10 (unverändert) in packages/games/kniffel/lab/profiles.
+export vermisst die Leiter und schreibt packages/games/kniffel/app/public/profiles.json.`;
 
 const OPTIONS = {
   seats: { type: 'string' },
@@ -53,21 +53,7 @@ interface CommandOutput {
   readonly files: Readonly<Record<string, string>>;
 }
 
-function positiveInt(value: string, name: string): number {
-  const parsed = Number(value);
-  if (!Number.isInteger(parsed) || parsed < 1) {
-    throw new Error(`--${name} braucht eine positive ganze Zahl, nicht „${value}“`);
-  }
-  return parsed;
-}
-
-const list = (value: string): string[] =>
-  value
-    .split(',')
-    .map((s) => s.trim())
-    .filter((s) => s.length > 0);
-
-async function report(run: Run, workers: number): Promise<CommandOutput> {
+async function report(run: Parameters<typeof execute>[0], workers: number): Promise<CommandOutput> {
   const result = await execute(run, workers);
   return { text: toMarkdown(result), files: resultFiles(result) };
 }
@@ -92,7 +78,7 @@ async function run(command: string | undefined, values: Values): Promise<Command
     }
     case 'tune': {
       const entrant = loadEntrant(values.profile ?? '');
-      if (entrant.kind !== 'profile' || entrant.profile.type !== 'rule') {
+      if (entrant.profile?.type !== 'rule') {
         throw new Error('tune braucht --profile mit einem RuleBot');
       }
       const options = {
@@ -114,7 +100,7 @@ async function run(command: string | undefined, values: Values): Promise<Command
     }
     case 'ladder': {
       const entrant = loadEntrant(values.profile ?? 'optimal');
-      if (entrant.kind !== 'profile' || entrant.profile.type !== 'optimal') {
+      if (entrant.profile?.type !== 'optimal') {
         throw new Error('ladder braucht --profile mit einem OptimalBot');
       }
       const rungs = ladderProfiles(entrant.profile, positiveInt(values.steps, 'steps'));
@@ -149,23 +135,27 @@ async function run(command: string | undefined, values: Values): Promise<Command
   }
 }
 
-async function main(): Promise<void> {
-  const { values, positionals } = parseArgs({ options: OPTIONS, allowPositionals: true });
+/** Führt einen Befehl aus; die Ergebnisse landen in einem Ordner unter `resultsDir`. */
+export async function runLab(argv: readonly string[], resultsDir: string): Promise<void> {
+  const { values, positionals } = parseArgs({
+    args: [...argv],
+    options: OPTIONS,
+    allowPositionals: true,
+  });
   const command = positionals[0];
   const started = performance.now();
-  const output = values.help ? null : await run(command, values);
-  if (output === null || command === undefined) {
-    console.log(USAGE);
-    return;
+  try {
+    const output = values.help ? null : await run(command, values);
+    if (output === null || command === undefined) {
+      console.log(USAGE);
+      return;
+    }
+    console.log(output.text);
+    console.log(`Dauer: ${((performance.now() - started) / 1000).toFixed(1)} s`);
+    console.log(
+      `Ergebnisse: ${writeRunFiles(resultsDir, command, Number(values.seed), output.files)}`,
+    );
+  } finally {
+    await runner.close();
   }
-  console.log(output.text);
-  console.log(`Dauer: ${((performance.now() - started) / 1000).toFixed(1)} s`);
-  console.log(`Ergebnisse: ${writeRunFiles(command, Number(values.seed), output.files)}`);
 }
-
-main()
-  .catch((error: unknown) => {
-    console.error(error instanceof Error ? error.message : error);
-    process.exitCode = 1;
-  })
-  .finally(() => closeWorkers());

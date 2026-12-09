@@ -1,13 +1,13 @@
 import { createRng } from '@spieltisch/core';
-import { resultFiles, simulation, tournament } from '@kniffel/sim';
+import { resultFiles } from '@kniffel/bots';
 import { afterAll, describe, expect, it } from 'vitest';
-import { closeWorkers, execute } from './parallel.ts';
+import { execute, runner, simulation, tournament } from './runner.ts';
 import { mutateParams } from './param-space.ts';
 import { availableProfileIds, loadEntrant } from './profile-store.ts';
 import { tuneFiles } from './tune-report.ts';
 import { tune } from './tune.ts';
 
-afterAll(closeWorkers);
+afterAll(() => runner.close());
 
 describe('Profile im Labor', () => {
   it('sind alle gültig', () => {
@@ -38,7 +38,7 @@ describe('Reproduzierbarkeit', () => {
 describe('tune', () => {
   it('mutiert nur in gültigen Grenzen', () => {
     const entrant = loadEntrant('basis');
-    if (entrant.kind !== 'profile' || entrant.profile.type !== 'rule') throw new Error();
+    if (entrant.profile?.type !== 'rule') throw new Error();
     const rng = createRng(1);
     let params = entrant.profile.rule;
     for (let i = 0; i < 500; i++) params = mutateParams(params, rng);
@@ -49,7 +49,7 @@ describe('tune', () => {
 
   it('protokolliert jede Generation und speichert unter neuem Namen', async () => {
     const entrant = loadEntrant('basis');
-    if (entrant.kind !== 'profile' || entrant.profile.type !== 'rule') throw new Error();
+    if (entrant.profile?.type !== 'rule') throw new Error();
     const options = { generations: 2, candidates: 2, games: 100, seed: 1, workers: 1 };
     const result = await tune(entrant.profile, options);
     expect(result.history).toHaveLength(2);

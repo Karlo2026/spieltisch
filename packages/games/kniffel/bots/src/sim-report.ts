@@ -1,6 +1,15 @@
 import { CATEGORIES, type Category } from '@kniffel/engine';
-import type { RunResult } from './run.ts';
-import type { EntrantSummary } from './summary.ts';
+import type { EntrantSummary } from './sim-summary.ts';
+
+/** Alles, was ein Lauf festhält; das Gegenstück zu `RunResult` aus `@spieltisch/sim`. */
+export interface RunResult {
+  readonly command: 'simulate' | 'tournament';
+  readonly options: Readonly<Record<string, unknown>>;
+  readonly games: number;
+  readonly entrants: readonly EntrantSummary[];
+  /** Elo je Teilnehmer, nur beim Turnier. */
+  readonly elo?: Readonly<Record<string, number>>;
+}
 
 /** Deutsche Feldnamen, wie sie auf dem Block stehen. */
 export const CATEGORY_LABELS: Readonly<Record<Category, string>> = {

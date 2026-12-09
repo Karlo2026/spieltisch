@@ -1,7 +1,7 @@
 import type { BotProfile, RuleParams } from '@blanko/bots';
 import { createRng, type Rng } from '@spieltisch/core';
 import { MAX_PLAYERS, MIN_PLAYERS } from '@blanko/engine';
-import type { Entrant } from './entrant.ts';
+import type { Entrant } from '@spieltisch/core';
 import { measureChallenger, type Fitness } from './fitness.ts';
 import { mutateParams, randomParams } from './param-space.ts';
 
@@ -34,7 +34,7 @@ export interface TuneResult {
 /** Ein neuer Champion muss sich auf frischen Seeds um mehr als so viele Standardfehler bestätigen. */
 const SIGNIFICANCE = 2;
 
-const entrantFor = (profile: BotProfile): Entrant => ({ kind: 'profile', id: profile.id, profile });
+const entrantFor = (profile: BotProfile): Entrant<BotProfile> => ({ id: profile.id, profile });
 const withRule = (profile: BotProfile, rule: RuleParams): BotProfile => ({
   ...profile,
   rule,
