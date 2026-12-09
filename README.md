@@ -8,7 +8,7 @@ dazukommen. Nur zur privaten Nutzung.
 - Phase 2 „Umzug mit Geschichte“ ([ADR 0002](docs/adr/0002-umzug-mit-geschichte.md)): beide Spiele mit ganzer Geschichte unter `packages/games/<spiel>/`, gemeinsame Wurzelkonfiguration. Zwischenstand: zwei Apps, zwei Labore.
 - Phase 1 „Bestandsaufnahme und Referenzausgaben“: Plan und Bestandsliste in
   [ADR 0001](docs/adr/0001-bestandsaufnahme-und-plan.md), Referenzausgaben beider Spiele in
-  `test-data/reference/`. Das Repo enthält noch keinen Code; die Spiele ziehen in Phase 2 ein.
+  `test-data/reference/`.
 
 Die alten Repos laufen unverändert weiter:
 [blanko](https://github.com/karlo2026/blanko) und [kniffel](https://github.com/karlo2026/kniffel).
