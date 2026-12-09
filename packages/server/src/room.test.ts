@@ -27,7 +27,9 @@ import {
 } from './room.ts';
 
 const { levels } = parseProfileFile(
-  JSON.parse(readFileSync(join(import.meta.dirname, '../../app/public/profiles.json'), 'utf8')),
+  JSON.parse(
+    readFileSync(join(import.meta.dirname, '../../games/blanko/app/public/profiles.json'), 'utf8'),
+  ),
 );
 const TOKENS = ['00000000-0000-4000-8000-000000000000', '11111111-1111-4111-8111-111111111111'];
 

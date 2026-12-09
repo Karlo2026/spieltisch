@@ -1,9 +1,10 @@
 // Vergleicht die Ausgaben des Labors mit den Referenzausgaben aus Phase 1.
 //
-//   node scripts/reference.mjs check  --repo <Ordner> --layout alt|neu [--spiel blanko|kniffel]
-//   node scripts/reference.mjs update --repo <Ordner> --layout alt|neu [--spiel ...]
+//   node scripts/reference.mjs check  --repo <Ordner> --layout alt|zwischen|neu [--spiel blanko|kniffel]
+//   node scripts/reference.mjs update --repo <Ordner> --layout alt|zwischen|neu [--spiel ...]
 //
 // `alt`: Aufbau der Einzel-Repos (`npm run lab -- simulate …`, Ergebnisse in packages/lab/results).
+// `zwischen`: Aufbau nach Phase 2 (`npm run lab:<spiel> -- …`, Ergebnisse in packages/games/<spiel>/lab/results).
 // `neu`: Aufbau von Spieltisch (`npm run lab -- <spiel> simulate …`, Ergebnisse unter results/<spiel>).
 // Verglichen wird byte-genau. Dateien, die ein Lauf verändert, werden danach wiederhergestellt.
 import { spawnSync } from 'node:child_process';
@@ -25,12 +26,15 @@ const { positionals, values } = parseArgs({
 });
 const [mode] = positionals;
 if ((mode !== 'check' && mode !== 'update') || values.repo === undefined) {
-  console.error('Aufruf: node scripts/reference.mjs check|update --repo <Ordner> --layout alt|neu');
+  console.error(
+    'Aufruf: node scripts/reference.mjs check|update --repo <Ordner> --layout alt|zwischen|neu',
+  );
   process.exit(2);
 }
 const repo = resolve(values.repo);
 const layout = values.layout;
-if (layout !== 'alt' && layout !== 'neu') throw new Error('--layout kennt nur alt und neu');
+if (layout !== 'alt' && layout !== 'zwischen' && layout !== 'neu')
+  throw new Error('--layout kennt nur alt, zwischen und neu');
 
 const sha256 = (data) => createHash('sha256').update(data).digest('hex');
 const problems = [];
@@ -42,7 +46,14 @@ const report = (ok, text) => {
 const resultsDir = (spiel) =>
   layout === 'alt'
     ? join(repo, 'packages', 'lab', 'results')
-    : join(repo, 'packages', 'lab', 'results', spiel);
+    : layout === 'zwischen'
+      ? join(repo, 'packages', 'games', spiel, 'lab', 'results')
+      : join(repo, 'packages', 'lab', 'results', spiel);
+const labCommand = (spiel) =>
+  layout === 'zwischen'
+    ? ['run', '--silent', `lab:${spiel}`, '--']
+    : ['run', '--silent', 'lab', '--'];
+const labArgs = (lauf) => (layout === 'neu' ? [lauf.spiel, ...lauf.befehl] : lauf.befehl);
 const listDirs = (dir) => (existsSync(dir) ? readdirSync(dir).sort() : []);
 
 /** Dateien, die `export` und `solve` überschreiben; sie werden nach dem Lauf zurückgelegt. */
@@ -56,8 +67,7 @@ const restore = (saved) => {
 function runCase(lauf) {
   const dir = resultsDir(lauf.spiel);
   const before = new Set(listDirs(dir));
-  const args = layout === 'alt' ? lauf.befehl : [lauf.spiel, ...lauf.befehl];
-  const run = spawnSync('npm', ['run', '--silent', 'lab', '--', ...args], {
+  const run = spawnSync('npm', [...labCommand(lauf.spiel), ...labArgs(lauf)], {
     cwd: repo,
     encoding: 'utf8',
     maxBuffer: 1 << 28,
@@ -96,7 +106,12 @@ function runCase(lauf) {
 
 const wanted = (entry) => values.spiel === undefined || entry.spiel === values.spiel;
 const filePath = (entry) => {
-  const relative = layout === 'alt' ? entry.alt : entry.neu;
+  const relative =
+    layout === 'alt'
+      ? entry.alt
+      : layout === 'zwischen'
+        ? entry.alt.replace('packages/', `packages/games/${entry.spiel}/`)
+        : entry.neu;
   if (relative === null)
     throw new Error(`${entry.spiel}/${entry.id}: Pfad für Aufbau „neu“ fehlt im Manifest`);
   return join(repo, relative);
@@ -112,7 +127,7 @@ try {
   if (values.spiel !== 'blanko') {
     const solve = spawnSync(
       'npm',
-      ['run', '--silent', 'lab', '--', ...(layout === 'alt' ? [] : ['kniffel']), 'solve'],
+      [...labCommand('kniffel'), ...(layout === 'neu' ? ['kniffel'] : []), 'solve'],
       { cwd: repo, encoding: 'utf8' },
     );
     report(solve.status === 0, 'kniffel/solve: Befehl');

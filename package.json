@@ -1,14 +1,19 @@
 {
-  "name": "blanko",
+  "name": "spieltisch",
   "private": true,
   "type": "module",
   "workspaces": [
-    "packages/engine",
-    "packages/bots",
+    "packages/games/blanko/engine",
+    "packages/games/blanko/bots",
+    "packages/games/blanko/lab",
+    "packages/games/blanko/app",
+    "packages/games/kniffel/engine",
+    "packages/games/kniffel/bots",
+    "packages/games/kniffel/sim",
+    "packages/games/kniffel/lab",
+    "packages/games/kniffel/app",
     "packages/protocol",
-    "packages/lab",
-    "packages/server",
-    "packages/app"
+    "packages/server"
   ],
   "engines": {
     "node": ">=24"
@@ -18,11 +23,12 @@
     "lint": "npm run lint --workspaces",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "knip": "knip",
-    "lab": "node packages/lab/src/main.ts",
     "server": "node packages/server/src/main.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "npm run typecheck && npm run lint && npm run format:check && npm test && npm run knip"
+    "check": "npm run typecheck && npm run lint && npm run format:check && npm test && npm run knip",
+    "lab:blanko": "node packages/games/blanko/lab/src/main.ts",
+    "lab:kniffel": "node packages/games/kniffel/lab/src/main.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

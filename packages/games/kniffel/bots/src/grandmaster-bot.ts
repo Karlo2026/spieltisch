@@ -65,7 +65,7 @@ export function createGrandmasterBot(table: ValueTable, params: GrandmasterParam
     const seed = hash(view);
     const others = opponentTotals(view, seed);
     const sheet = view.sheets[view.current];
-    if (sheet === undefined || view.dice === null) return null;
+    if (sheet === undefined) return null;
     const start = soloState(sheet, view.rules, { dice: view.dice, rolls: view.rolls });
     const rollSeed = rng.nextInt(2 ** 30);
 
