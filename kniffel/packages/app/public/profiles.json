@@ -1,0 +1,189 @@
+{
+  "measured": {
+    "players": 4,
+    "games": 100000,
+    "seed": 2
+  },
+  "levels": [
+    {
+      "key": "anfaenger",
+      "label": "Anfänger",
+      "profile": {
+        "id": "leiter-01",
+        "name": "Leiter 01",
+        "mistakeRate": 0.034,
+        "rating": 1180,
+        "type": "optimal",
+        "temperature": 4.2,
+        "preferences": {
+          "chance": 7.8,
+          "threeOfAKind": 2.6
+        }
+      }
+    },
+    {
+      "key": "mittel",
+      "label": "Mittel",
+      "profile": {
+        "id": "leiter-04",
+        "name": "Leiter 04",
+        "mistakeRate": 0.018,
+        "rating": 1412,
+        "type": "optimal",
+        "temperature": 2.259,
+        "preferences": {
+          "chance": 5.72,
+          "threeOfAKind": 1.907
+        }
+      }
+    },
+    {
+      "key": "stark",
+      "label": "Stark",
+      "profile": {
+        "id": "leiter-07",
+        "name": "Leiter 07",
+        "mistakeRate": 0.007,
+        "rating": 1626,
+        "type": "optimal",
+        "temperature": 0.915,
+        "preferences": {
+          "chance": 3.64,
+          "threeOfAKind": 1.213
+        }
+      }
+    },
+    {
+      "key": "meister",
+      "label": "Meister",
+      "profile": {
+        "id": "leiter-10",
+        "name": "Leiter 10",
+        "mistakeRate": 0,
+        "rating": 1741,
+        "type": "optimal",
+        "temperature": 0,
+        "preferences": {}
+      }
+    }
+  ],
+  "ladder": [
+    {
+      "id": "leiter-01",
+      "name": "Leiter 01",
+      "mistakeRate": 0.034,
+      "rating": 1180,
+      "type": "optimal",
+      "temperature": 4.2,
+      "preferences": {
+        "chance": 7.8,
+        "threeOfAKind": 2.6
+      }
+    },
+    {
+      "id": "leiter-02",
+      "name": "Leiter 02",
+      "mistakeRate": 0.028,
+      "rating": 1257,
+      "type": "optimal",
+      "temperature": 3.487,
+      "preferences": {
+        "chance": 7.107,
+        "threeOfAKind": 2.369
+      }
+    },
+    {
+      "id": "leiter-03",
+      "name": "Leiter 03",
+      "mistakeRate": 0.023,
+      "rating": 1338,
+      "type": "optimal",
+      "temperature": 2.839,
+      "preferences": {
+        "chance": 6.413,
+        "threeOfAKind": 2.138
+      }
+    },
+    {
+      "id": "leiter-04",
+      "name": "Leiter 04",
+      "mistakeRate": 0.018,
+      "rating": 1412,
+      "type": "optimal",
+      "temperature": 2.259,
+      "preferences": {
+        "chance": 5.72,
+        "threeOfAKind": 1.907
+      }
+    },
+    {
+      "id": "leiter-05",
+      "name": "Leiter 05",
+      "mistakeRate": 0.014,
+      "rating": 1488,
+      "type": "optimal",
+      "temperature": 1.744,
+      "preferences": {
+        "chance": 5.027,
+        "threeOfAKind": 1.676
+      }
+    },
+    {
+      "id": "leiter-06",
+      "name": "Leiter 06",
+      "mistakeRate": 0.01,
+      "rating": 1560,
+      "type": "optimal",
+      "temperature": 1.296,
+      "preferences": {
+        "chance": 4.333,
+        "threeOfAKind": 1.444
+      }
+    },
+    {
+      "id": "leiter-07",
+      "name": "Leiter 07",
+      "mistakeRate": 0.007,
+      "rating": 1626,
+      "type": "optimal",
+      "temperature": 0.915,
+      "preferences": {
+        "chance": 3.64,
+        "threeOfAKind": 1.213
+      }
+    },
+    {
+      "id": "leiter-08",
+      "name": "Leiter 08",
+      "mistakeRate": 0.005,
+      "rating": 1682,
+      "type": "optimal",
+      "temperature": 0.599,
+      "preferences": {
+        "chance": 2.947,
+        "threeOfAKind": 0.982
+      }
+    },
+    {
+      "id": "leiter-09",
+      "name": "Leiter 09",
+      "mistakeRate": 0.003,
+      "rating": 1717,
+      "type": "optimal",
+      "temperature": 0.351,
+      "preferences": {
+        "chance": 2.253,
+        "threeOfAKind": 0.751
+      }
+    },
+    {
+      "id": "leiter-10",
+      "name": "Leiter 10",
+      "mistakeRate": 0,
+      "rating": 1741,
+      "type": "optimal",
+      "temperature": 0,
+      "preferences": {}
+    }
+  ]
+}

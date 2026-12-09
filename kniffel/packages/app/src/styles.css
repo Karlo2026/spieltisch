@@ -1,0 +1,606 @@
+/* Gestaltung wie Blanko: Tisch in Blau, Block aus Karopapier, rote Würfel. Flach, keine Verläufe. */
+:root {
+  --table: #1b2d57;
+  --die: #b3122b;
+  --text: #ffffff;
+  --text-muted: #c3cde6;
+  --paper: #ffffff;
+  --paper-grid: #d3ddea;
+  --ink: #1f3fa8;
+  --accent: #c8102e;
+  --font-main: 'Zilla Slab', Georgia, serif;
+  --font-hand: 'Kalam', 'Comic Sans MS', cursive;
+  --table-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cg fill='none' stroke='%23fff' stroke-opacity='0.07'%3E%3Ccircle cx='14' cy='14' r='13'/%3E%3Ccircle cx='0' cy='0' r='13'/%3E%3Ccircle cx='28' cy='0' r='13'/%3E%3Ccircle cx='0' cy='28' r='13'/%3E%3Ccircle cx='28' cy='28' r='13'/%3E%3C/g%3E%3C/svg%3E");
+  --paper-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11'%3E%3Cpath d='M11 0V11M0 11H11' stroke='%23d3ddea' stroke-width='1'/%3E%3C/svg%3E");
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--table) var(--table-pattern);
+  color: var(--text);
+  font-family: var(--font-main);
+  font-weight: 500;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  overscroll-behavior: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+.screen {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: max(8px, env(safe-area-inset-top)) 12px max(10px, env(safe-area-inset-bottom));
+  gap: 8px;
+}
+
+/* Kopfzeile */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+}
+.header h1 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.header .round {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.text-button {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 10px;
+  font-weight: 600;
+  border: 1.5px solid var(--text-muted);
+  border-radius: 4px;
+}
+
+/* Punktezettel */
+.score-sheet {
+  align-self: center;
+  background: var(--paper) var(--paper-pattern);
+  color: var(--ink);
+  font-family: var(--font-hand);
+  padding: 4px 12px 6px;
+  transform: rotate(-1.2deg);
+  border-radius: 1px;
+  max-width: 100%;
+}
+.score-sheet table {
+  border-collapse: collapse;
+}
+.score-sheet th,
+.score-sheet td {
+  padding: 0 7px;
+  text-align: center;
+  line-height: 22px;
+  font-size: 16px;
+}
+.score-sheet th {
+  font-weight: 400;
+  border-bottom: 1.5px solid var(--ink);
+}
+.score-sheet td {
+  font-weight: 700;
+}
+
+/* Der eine Knopf unten */
+.main-button-area {
+  min-height: 56px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.main-button {
+  min-height: 48px;
+  min-width: 160px;
+  padding: 0 24px;
+  font-size: 18px;
+  font-weight: 700;
+  border-radius: 6px;
+  border: 2px solid var(--text);
+}
+
+/* Überlagerungen: Rundenende, Menü */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--table) var(--table-pattern);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+  z-index: 10;
+}
+
+.overlay h2 {
+  margin: 0;
+  font-weight: 700;
+}
+.results {
+  border-collapse: collapse;
+  font-size: 15px;
+}
+.results th,
+.results td {
+  padding: 4px 8px;
+  text-align: left;
+  border-bottom: 1px solid rgb(195 205 230 / 0.35);
+}
+.results td.num {
+  text-align: right;
+}
+.results th {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+.button-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+/* Startseite und Textseiten */
+.start h2,
+.page h2 {
+  margin: 12px 0 4px;
+  font-size: 17px;
+  font-weight: 700;
+}
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.choice {
+  min-height: 44px;
+  min-width: 52px;
+  padding: 0 14px;
+  border: 1.5px solid var(--text-muted);
+  border-radius: 4px;
+  font-weight: 600;
+}
+.choice.active {
+  background: var(--text);
+  color: var(--table);
+  border-color: var(--text);
+}
+.start .title {
+  font-size: 44px;
+  font-weight: 700;
+  margin: 24px 0 0;
+  text-align: center;
+}
+.start .subtitle {
+  text-align: center;
+  color: var(--text-muted);
+  margin: 0 0 12px;
+}
+.hint-text {
+  color: var(--text-muted);
+  margin: 10px 0 0;
+}
+.start .go {
+  margin-top: auto;
+}
+.overlay.page {
+  align-items: stretch;
+  justify-content: flex-start;
+  overflow-y: auto;
+}
+.page {
+  line-height: 1.45;
+  font-size: 16px;
+}
+.page p,
+.page li {
+  color: var(--text);
+}
+.page .muted {
+  color: var(--text-muted);
+}
+.page table {
+  border-collapse: collapse;
+}
+.page td,
+.page th {
+  padding: 2px 10px 2px 0;
+  text-align: left;
+}
+.error {
+  color: var(--text);
+  background: var(--accent);
+  padding: 8px 12px;
+  border-radius: 4px;
+}
+
+.main-button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.main-button:disabled {
+  opacity: 0.45;
+}
+.start .title {
+  line-height: 1.1;
+}
+.page table {
+  align-self: flex-start;
+}
+.page td:last-child {
+  white-space: nowrap;
+}
+.page td.num {
+  text-align: right;
+}
+.page .main-button {
+  flex: none;
+}
+.score-sheet {
+  flex: none;
+}
+
+/* Spielbildschirm: genau eine Bildschirmhöhe, der Block bekommt den Rest. */
+.screen.game {
+  height: 100%;
+  gap: 6px;
+}
+.header .round {
+  margin-left: auto;
+  margin-right: 12px;
+}
+.block {
+  flex: 1;
+  min-height: 0;
+  padding: 2px 6px 4px;
+  background: var(--paper) var(--paper-pattern);
+  color: var(--ink);
+  font-family: var(--font-hand);
+  transform: rotate(-1.2deg);
+  border-radius: 1px;
+  display: flex;
+}
+.block table {
+  width: 100%;
+  height: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: clamp(12px, 2vh, 16px);
+  line-height: 1;
+}
+.block th,
+.block td {
+  padding: 0;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  border-bottom: 1px solid rgb(31 63 168 / 0.22);
+}
+.block th:first-child {
+  width: 104px;
+  text-align: left;
+  font-weight: 400;
+}
+.block thead th {
+  font-weight: 400;
+  border-bottom: 1.5px solid var(--ink);
+}
+.block thead th.current {
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+.block td {
+  font-weight: 700;
+  border-left: 1px solid rgb(31 63 168 / 0.22);
+}
+.block tr.sum th,
+.block tr.sum td {
+  border-bottom: 1.5px solid var(--ink);
+  font-weight: 400;
+}
+.block tr.total th,
+.block tr.total td {
+  font-weight: 700;
+  border-bottom: none;
+}
+.block tr.open {
+  cursor: pointer;
+}
+.block td button {
+  width: 100%;
+  height: 100%;
+  font-family: var(--font-hand);
+}
+/* Bleistiftzahl: möglich, aber noch nicht eingetragen. */
+.block td.pencil {
+  color: #8a8f9c;
+  font-weight: 400;
+}
+/* Ausgewählt: Der weiße Rahmen braucht auf Papier eine dunkle Fläche. */
+.block td.selected {
+  background: var(--table);
+  color: var(--text);
+  font-weight: 700;
+  outline: 2px solid var(--text);
+  outline-offset: -4px;
+}
+.block td.fresh {
+  animation: entry-arrive 1400ms ease-in-out;
+}
+@keyframes entry-arrive {
+  0%,
+  100% {
+    box-shadow: inset 0 0 0 0 var(--accent);
+  }
+  30%,
+  70% {
+    box-shadow: inset 0 0 0 3px var(--accent);
+  }
+}
+/* Gestrichen: ein Strich wie von Hand. */
+.strike {
+  display: block;
+  width: 70%;
+  height: 8px;
+  margin: 0 auto;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 8' preserveAspectRatio='none'%3E%3Cpath d='M1 5C9 3 17 6 26 3.5S35 3 39 2' fill='none' stroke='%231f3fa8' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E")
+    center / 100% 100% no-repeat;
+}
+
+.messages {
+  min-height: 40px;
+  text-align: center;
+}
+.messages p {
+  margin: 0;
+  min-height: 19px;
+  font-size: 14px;
+}
+.status {
+  font-weight: 600;
+}
+.hint {
+  color: var(--text-muted);
+}
+
+/* Würfelbrett */
+.tray {
+  border-top: 1.5px solid var(--text-muted);
+  padding-top: 6px;
+}
+.roll-dots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+.roll-dots span {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1.5px solid var(--text-muted);
+}
+.roll-dots span.left {
+  background: var(--text);
+  border-color: var(--text);
+}
+.dice {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  padding-top: 14px;
+}
+.die {
+  width: 52px;
+  height: 52px;
+  background: var(--die);
+  border: 3px solid var(--text);
+  border-radius: 6px;
+  transition: translate 160ms ease-out;
+}
+.die svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: var(--text);
+}
+.die:disabled {
+  cursor: default;
+}
+.die.blank {
+  opacity: 0.45;
+}
+.die.held {
+  translate: 0 -10px;
+  outline: 3px solid var(--text);
+  outline-offset: 3px;
+}
+
+/* Partieende: ersetzt Würfelbrett und Knopf, der Block darüber bleibt ganz sichtbar. */
+.game-end {
+  border-top: 2px solid var(--text);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding-top: 6px;
+}
+.game-end .results {
+  font-size: 14px;
+  line-height: 1.2;
+}
+.game-end .results td {
+  padding: 1px 8px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .die,
+  .block td.fresh {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* Spielerstärke in der Kopfzeile und am Partieende */
+.strength {
+  margin-right: 10px;
+  color: var(--text-muted);
+  font-weight: 600;
+  font-size: 15px;
+}
+.rating-line {
+  margin: 0;
+  color: var(--text-muted);
+  font-weight: 600;
+  font-size: 14px;
+}
+
+/* Simulation */
+.simulation {
+  gap: 10px;
+}
+.simulation h2 {
+  margin-bottom: 0;
+}
+.seat-choice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+}
+.seat-choice select {
+  min-height: 44px;
+  min-width: 150px;
+  padding: 0 10px;
+  font: inherit;
+  color: var(--ink);
+  background: var(--paper);
+  border: none;
+  border-radius: 2px;
+}
+.progress {
+  height: 14px;
+  border: 1.5px solid var(--text);
+  border-radius: 2px;
+}
+.progress span {
+  display: block;
+  height: 100%;
+  background: var(--text);
+}
+.button-row .text-button {
+  flex: 1;
+}
+
+/* Ergebnisse auf Karopapier */
+.paper {
+  background: var(--paper) var(--paper-pattern);
+  color: var(--ink);
+  font-family: var(--font-hand);
+  padding: 8px 12px 12px;
+  border-radius: 1px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.paper h3 {
+  margin: 10px 0 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+.paper .choice {
+  color: var(--ink);
+  border-color: var(--ink);
+  min-height: 36px;
+  min-width: 0;
+  padding: 0 10px;
+  font-family: var(--font-hand);
+}
+.paper .choice.active {
+  background: var(--ink);
+  color: var(--paper);
+}
+.paper-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+.paper-note {
+  margin: 8px 0 0;
+  font-size: 13px;
+}
+.paper table {
+  border-collapse: collapse;
+  width: 100%;
+}
+.paper th,
+.paper td {
+  padding: 1px 4px;
+  font-size: 15px;
+  line-height: 1.5;
+  border-bottom: 1px solid rgb(31 63 168 / 0.25);
+}
+.paper th {
+  font-weight: 400;
+  text-align: left;
+}
+.paper td {
+  font-weight: 700;
+  text-align: right;
+}
+.paper thead th {
+  text-align: right;
+  border-bottom: 1.5px solid var(--ink);
+}
+.paper td.loss {
+  color: var(--accent);
+}
+.matrix {
+  overflow-x: auto;
+}
+.matrix th,
+.matrix td {
+  font-size: 12px;
+  padding: 0 3px;
+  white-space: nowrap;
+}
+.bars {
+  width: 100%;
+  fill: var(--ink);
+}
+.bars text {
+  font-family: var(--font-hand);
+  font-size: 11px;
+}
+.bars line {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}

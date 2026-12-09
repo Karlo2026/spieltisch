@@ -1,0 +1,29 @@
+{
+  "id": "basis",
+  "name": "Basis",
+  "type": "rule",
+  "mistakeRate": 0,
+  "rule": {
+    "bonusWeight": 1.5,
+    "reserveWeight": 0.9,
+    "straightHunt": 0.8,
+    "kniffelHunt": 1,
+    "strikeCost": 8,
+    "strikeOrder": [
+      "ones",
+      "kniffel",
+      "twos",
+      "fourOfAKind",
+      "threes",
+      "largeStraight",
+      "fours",
+      "fullHouse",
+      "fives",
+      "smallStraight",
+      "sixes",
+      "threeOfAKind",
+      "chance"
+    ]
+  },
+  "rating": null
+}

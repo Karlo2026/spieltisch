@@ -1,0 +1,16 @@
+{
+  "name": "@kniffel/sim",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "scripts": {
+    "test": "vitest run",
+    "lint": "eslint .",
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@kniffel/bots": "*",
+    "@kniffel/engine": "*"
+  }
+}
