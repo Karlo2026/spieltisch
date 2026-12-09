@@ -5,7 +5,17 @@ import type { RunResult } from '@kniffel/bots';
 import { execute, tournament } from './runner.ts';
 import { availableProfileIds, loadEntrant } from './profile-store.ts';
 
-const APP_PROFILES = join(import.meta.dirname, '..', '..', 'app', 'public', 'profiles.json');
+const APP_PROFILES = join(
+  import.meta.dirname,
+  '..',
+  '..',
+  '..',
+  '..',
+  'app',
+  'public',
+  'kniffel',
+  'profiles.json',
+);
 
 /** Welche Sprosse welche Stufe ist, als Anteil der Leiterhöhe. */
 const LEVELS = [

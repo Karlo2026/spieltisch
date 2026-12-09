@@ -172,19 +172,19 @@
       "id": "profiles",
       "spiel": "blanko",
       "alt": "packages/app/public/profiles.json",
-      "neu": "packages/games/blanko/app/public/profiles.json"
+      "neu": "packages/app/public/blanko/profiles.json"
     },
     {
       "id": "profiles",
       "spiel": "kniffel",
       "alt": "packages/app/public/profiles.json",
-      "neu": "packages/games/kniffel/app/public/profiles.json"
+      "neu": "packages/app/public/kniffel/profiles.json"
     },
     {
       "id": "optimal.bin",
       "spiel": "kniffel",
       "alt": "packages/app/public/optimal.bin",
-      "neu": "packages/games/kniffel/app/public/optimal.bin"
+      "neu": "packages/app/public/kniffel/optimal.bin"
     }
   ]
 }

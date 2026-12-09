@@ -8,7 +8,7 @@ import { ABSENT_MS } from './room.ts';
 
 const { levels } = parseProfileFile(
   JSON.parse(
-    readFileSync(join(import.meta.dirname, '../../games/blanko/app/public/profiles.json'), 'utf8'),
+    readFileSync(join(import.meta.dirname, '../../app/public/blanko/profiles.json'), 'utf8'),
   ),
 );
 const BOT_PAUSE_MS = 1200;

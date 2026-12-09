@@ -1,0 +1,142 @@
+diff --git a/packages/app/src/components/Moved.tsx b/packages/app/src/components/Moved.tsx
+new file mode 100644
+index 0000000..5592540
+--- /dev/null
++++ b/packages/app/src/components/Moved.tsx
+@@ -0,0 +1,71 @@
++import { useState } from 'react';
++
++/** Die neue App; sie liest die Daten mit „Daten importieren“. */
++const NEW_APP = 'https://karlo2026.github.io/spieltisch/';
++const PREFIX = 'spieltisch1:';
++
++/** Alle Einträge dieses Spiels (`GAME.<name>.v1`) als ein Text zum Kopieren. */
++function exportCode(game: string): string {
++  const items: Record<string, string> = {};
++  for (let i = 0; i < localStorage.length; i++) {
++    const key = localStorage.key(i);
++    const value = key === null ? null : localStorage.getItem(key);
++    if (
++      key !== null &&
++      value !== null &&
++      key.startsWith(`${game}.`) &&
++      /^[a-z]+\.[a-z0-9-]+\.v1$/.test(key)
++    ) {
++      items[key] = value;
++    }
++  }
++  const bytes = new TextEncoder().encode(JSON.stringify({ v: 1, items }));
++  let binary = '';
++  for (const byte of bytes) binary += String.fromCharCode(byte);
++  return PREFIX + btoa(binary);
++}
++
++/** Hinweis „Umgezogen“ mit Link zur neuen App und dem Code für den Datenumzug. */
++export function Moved({ game }: { readonly game: 'blanko' | 'kniffel' }) {
++  const [code, setCode] = useState<string | null>(null);
++  const [copied, setCopied] = useState(false);
++  const run = (): void => {
++    const next = exportCode(game);
++    setCode(next);
++    navigator.clipboard.writeText(next).then(
++      () => {
++        setCopied(true);
++      },
++      () => {
++        setCopied(false);
++      },
++    );
++  };
++  return (
++    <div className="moved">
++      <p className="moved-title">Umgezogen</p>
++      <p>
++        Diese App gibt es jetzt als <a href={NEW_APP}>Spieltisch</a>, zusammen mit dem anderen
++        Spiel. Deine Daten nimmst du so mit: hier exportieren, dort unter „Daten importieren“
++        einfügen.
++      </p>
++      <button type="button" className="text-button" onClick={run}>
++        Daten exportieren
++      </button>
++      {code === null ? null : (
++        <>
++          <p>{copied ? 'Der Code ist kopiert.' : 'Den Code bitte selbst kopieren:'}</p>
++          <textarea
++            className="moved-code"
++            readOnly
++            rows={3}
++            value={code}
++            onFocus={(e) => {
++              e.target.select();
++            }}
++          />
++        </>
++      )}
++    </div>
++  );
++}
+diff --git a/packages/app/src/components/StartScreen.tsx b/packages/app/src/components/StartScreen.tsx
+index a8cb4bf..d578d8e 100644
+--- a/packages/app/src/components/StartScreen.tsx
++++ b/packages/app/src/components/StartScreen.tsx
+@@ -1,4 +1,5 @@
+ import { useState } from 'react';
++import { Moved } from './Moved.tsx';
+ import type { Level } from '@kniffel/bots';
+ import { MAX_BOTS } from '../session/match.ts';
+ import { nearestLevel } from '../session/rating.ts';
+@@ -39,6 +40,7 @@ export function StartScreen({
+   const near = nearestLevel(levels, rating);
+   return (
+     <div className="screen start">
++      <Moved game="kniffel" />
+       <h1 className="title">Kniffel</h1>
+       <p className="subtitle">Fünf Würfel, dreizehn Felder, ein Block.</p>
+       <h2>Gegner</h2>
+diff --git a/packages/app/src/styles.css b/packages/app/src/styles.css
+index 2d84ce4..544c067 100644
+--- a/packages/app/src/styles.css
++++ b/packages/app/src/styles.css
+@@ -604,3 +604,42 @@ button {
+   stroke: var(--ink);
+   stroke-width: 1.5;
+ }
++
++/* Hinweis „Umgezogen“ */
++.moved {
++  align-self: center;
++  max-width: 100%;
++  padding: 8px 12px;
++  text-align: center;
++  background: var(--paper) var(--paper-pattern);
++  color: var(--ink);
++  font-family: var(--font-hand);
++  font-size: 15px;
++  line-height: 1.3;
++  transform: rotate(-1deg);
++  -webkit-user-select: text;
++  user-select: text;
++}
++.moved p {
++  margin: 4px 0;
++}
++.moved-title {
++  font-weight: 700;
++  font-size: 18px;
++}
++.moved a {
++  color: var(--ink);
++  font-weight: 700;
++}
++.moved .text-button {
++  color: var(--ink);
++  border-color: var(--ink);
++}
++.moved-code {
++  width: 100%;
++  font:
++    12px/1.2 ui-monospace,
++    Menlo,
++    monospace;
++  color: var(--ink);
++}

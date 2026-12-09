@@ -5,6 +5,9 @@ dazukommen. Nur zur privaten Nutzung.
 
 ## Stand
 
+- Phase 4 „Eine App“ ([ADR 0004](docs/adr/0004-eine-app.md)): `@spieltisch/app` mit Spieleauswahl,
+  beiden Spielen (erst beim Öffnen geladen), gemeinsamen Bildschirmteilen und Stilen, „Daten
+  importieren“ und einem Workflow für GitHub Pages. Der Blanko-Server ist noch Blanko-spezifisch.
 - Phase 3 „Gemeinsamer Kern“ ([ADR 0003](docs/adr/0003-gemeinsamer-kern.md)): `core`, `sim` und
   `lab` gemeinsam für beide Spiele; beide erfüllen `GameModule`. Es gibt noch zwei Apps und einen
   Blanko-Server.
@@ -29,7 +32,7 @@ node scripts/reference.mjs check --repo <Ordner> --layout alt --spiel kniffel
 ```
 
 `--layout neu` gilt für den Aufbau ab Phase 3 (`npm run lab -- <spiel> …`, Ergebnisse unter
-`packages/lab/results/<spiel>/`); `zwischen` für den Aufbau nach Phase 2. `update` nimmt die Referenzen neu auf; das
+`packages/lab/results/<spiel>/`). `update` nimmt die Referenzen neu auf; das
 geschieht nur mit ausdrücklichem Grund und steht dann im ADR.
 
 ## Befehle
@@ -57,14 +60,31 @@ packages/
   sim/       Pakete und Seeds, Besetzung, Simulation, Turnier (Node und Browser);
              sim/node: Worker-Pool, Profile-Ordner, Ergebnisdateien
   lab/       eine Kommandozeile für alle Spiele
+  app/       die eine PWA: Spieleauswahl, ui/ (gemeinsame Teile), games/<spiel>/ (Bildschirme je Spiel)
   protocol/  Nachrichten des Blanko-Servers (wird in Phase 5 allgemein)
   server/    Blanko-Server (wird in Phase 5 allgemein)
   games/<spiel>/
     engine/  Regeln und Zustand
     bots/    Bots, Profile, Spielmodul (game.ts) und Kennzahlen für die Simulation
     lab/     Befehle nur für dieses Spiel, Profile
-    app/     die App des Spiels (wird in Phase 4 zu einer)
 ```
 
 Abhängigkeiten zeigen nach innen: `bots → engine → core`, `sim → core`, `lab → games/*/lab →
 sim`. Kein Spiel hängt von einem anderen ab.
+
+## App aufs iPhone
+
+Die App liegt unter `https://karlo2026.github.io/spieltisch/`. In Safari öffnen, Teilen-Knopf,
+„Zum Home-Bildschirm“. Danach läuft sie ohne Netz; beide Spiele samt Profilen und Kniffels
+Bot-Tabelle sind im Cache.
+
+Daten aus den alten Apps: Eine auf den Home-Bildschirm gelegte App hat ihren eigenen Speicher
+und startet leer. In der alten App „Daten exportieren“ (siehe `docs/umzug/`), im Spieltisch auf
+der Startseite „Daten importieren“ und den Code einfügen.
+
+Lokal: `npm run dev -w @spieltisch/app` (Entwicklung), `npm run build -w @spieltisch/app` und
+`npm run preview -w @spieltisch/app` (Bau, mit Service Worker). Symbole: `node scripts/icons.mjs`.
+
+**GitHub-Einstellungen für Pages:** Repository → Settings → Pages → _Build and deployment_ →
+_Source_: **GitHub Actions**. Der Workflow `.github/workflows/pages.yml` testet, baut und
+veröffentlicht bei jedem Push auf `main`.

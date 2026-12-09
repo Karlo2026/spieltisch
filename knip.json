@@ -1,6 +1,8 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "workspaces": {
-    ".": { "entry": ["scripts/reference.mjs"] }
+    ".": {
+      "entry": ["scripts/*.mjs"]
+    }
   }
 }

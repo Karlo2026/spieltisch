@@ -21,3 +21,4 @@ export {
   type StartOptions,
 } from './game.ts';
 export { shuffle } from './shuffle.ts';
+export { exportData, importData, type EnumerableStorage, type ImportResult } from './transfer.ts';

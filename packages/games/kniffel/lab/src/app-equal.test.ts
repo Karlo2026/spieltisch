@@ -13,7 +13,17 @@ afterAll(() => runner.close());
  * in beiden dieselben Dateien ergeben, sonst stimmen die Zahlen der Simulationsseite nicht.
  */
 it('gleicher Seed ergibt in der App-Zusammenstellung dieselben Dateien wie im Labor', async () => {
-  const file = join(import.meta.dirname, '..', '..', 'app', 'public', 'profiles.json');
+  const file = join(
+    import.meta.dirname,
+    '..',
+    '..',
+    '..',
+    '..',
+    'app',
+    'public',
+    'kniffel',
+    'profiles.json',
+  );
   const { levels } = parseProfileFile(JSON.parse(readFileSync(file, 'utf8')));
   for (const level of levels) {
     const app: Entrant = { id: level.profile.id, profile: level.profile };

@@ -29,7 +29,7 @@ Ohne --profiles spielt das Turnier mit allen vorhandenen Profilen.
 tune --save legt das Ergebnis als <profil>-getunt.json in packages/games/blanko/lab/profiles ab.
 ladder legt leiter-01 (schwächste) bis leiter-NN (Ausgangsprofil) in packages/games/blanko/lab/profiles ab.
 export vermisst alle leiter-* und die übrigen Stufen in einem Turnier und schreibt Stufen (Anfänger bis Großmeister) und
-Leiter mit Wertung nach packages/games/blanko/app/public/profiles.json.`;
+Leiter mit Wertung nach packages/app/public/blanko/profiles.json.`;
 
 const OPTIONS = {
   seats: { type: 'string' },

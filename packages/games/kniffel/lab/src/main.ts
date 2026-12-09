@@ -26,9 +26,9 @@ Für alle Befehle: [--seed 1] [--workers N]
 Profile liegen in packages/games/kniffel/lab/profiles; „zufall“ und „gierig“ sind eingebaut.
 Ohne --profiles spielt das Turnier mit allen Profilen und beiden eingebauten Bots.
 tune --save legt das Ergebnis als <profil>-getunt.json in packages/games/kniffel/lab/profiles ab.
-solve berechnet die Tabelle des OptimalBot (packages/games/kniffel/app/public/optimal.bin).
+solve berechnet die Tabelle des OptimalBot (packages/app/public/kniffel/optimal.bin).
 ladder schreibt leiter-01 (schwächste) bis leiter-10 (unverändert) in packages/games/kniffel/lab/profiles.
-export vermisst die Leiter und schreibt packages/games/kniffel/app/public/profiles.json.`;
+export vermisst die Leiter und schreibt packages/app/public/kniffel/profiles.json.`;
 
 const OPTIONS = {
   seats: { type: 'string' },

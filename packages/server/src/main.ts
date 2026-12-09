@@ -28,7 +28,7 @@ function originAllowed(origin: string | undefined): boolean {
 
 const profiles = parseProfileFile(
   JSON.parse(
-    readFileSync(join(import.meta.dirname, '../../games/blanko/app/public/profiles.json'), 'utf8'),
+    readFileSync(join(import.meta.dirname, '../../app/public/blanko/profiles.json'), 'utf8'),
   ),
 );
 const pool = createBotPool();

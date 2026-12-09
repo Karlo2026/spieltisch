@@ -8,12 +8,11 @@
     "packages/games/blanko/engine",
     "packages/games/blanko/bots",
     "packages/games/blanko/lab",
-    "packages/games/blanko/app",
     "packages/games/kniffel/engine",
     "packages/games/kniffel/bots",
     "packages/games/kniffel/lab",
-    "packages/games/kniffel/app",
     "packages/lab",
+    "packages/app",
     "packages/protocol",
     "packages/server"
   ],

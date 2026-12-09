@@ -1,0 +1,447 @@
+/* Regeln nur für kniffel; alles steht unter `.kniffel`, damit Spiele einander nicht in die Quere kommen. */
+
+.kniffel {
+  --die: #b3122b;
+  --accent: #c8102e;
+}
+
+.kniffel .header .round {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.kniffel .score-sheet {
+  align-self: center;
+  background: var(--paper) var(--paper-pattern);
+  color: var(--ink);
+  font-family: var(--font-hand);
+  padding: 4px 12px 6px;
+  transform: rotate(-1.2deg);
+  border-radius: 1px;
+  max-width: 100%;
+}
+
+.kniffel .start .title {
+  font-size: 44px;
+  font-weight: 700;
+  margin: 24px 0 0;
+  text-align: center;
+}
+
+.kniffel .page table {
+  border-collapse: collapse;
+}
+
+.kniffel .error {
+  color: var(--text);
+  background: var(--accent);
+  padding: 8px 12px;
+  border-radius: 4px;
+}
+
+.kniffel .start .title {
+  line-height: 1.1;
+}
+
+.kniffel .page table {
+  align-self: flex-start;
+}
+
+.kniffel .page td:last-child {
+  white-space: nowrap;
+}
+
+.kniffel .page td.num {
+  text-align: right;
+}
+
+.kniffel .page .main-button {
+  flex: none;
+}
+
+.kniffel .score-sheet {
+  flex: none;
+}
+
+.kniffel .screen.game {
+  height: 100%;
+  gap: 6px;
+}
+
+.kniffel .header .round {
+  margin-left: auto;
+  margin-right: 12px;
+}
+
+.kniffel .block {
+  flex: 1;
+  min-height: 0;
+  padding: 2px 6px 4px;
+  background: var(--paper) var(--paper-pattern);
+  color: var(--ink);
+  font-family: var(--font-hand);
+  transform: rotate(-1.2deg);
+  border-radius: 1px;
+  display: flex;
+}
+
+.kniffel .block table {
+  width: 100%;
+  height: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: clamp(12px, 2vh, 16px);
+  line-height: 1;
+}
+
+.kniffel .block th,
+.kniffel .block td {
+  padding: 0;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  border-bottom: 1px solid rgb(31 63 168 / 0.22);
+}
+
+.kniffel .block th:first-child {
+  width: 104px;
+  text-align: left;
+  font-weight: 400;
+}
+
+.kniffel .block thead th {
+  font-weight: 400;
+  border-bottom: 1.5px solid var(--ink);
+}
+
+.kniffel .block thead th.current {
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.kniffel .block td {
+  font-weight: 700;
+  border-left: 1px solid rgb(31 63 168 / 0.22);
+}
+
+.kniffel .block tr.sum th,
+.kniffel .block tr.sum td {
+  border-bottom: 1.5px solid var(--ink);
+  font-weight: 400;
+}
+
+.kniffel .block tr.total th,
+.kniffel .block tr.total td {
+  font-weight: 700;
+  border-bottom: none;
+}
+
+.kniffel .block tr.open {
+  cursor: pointer;
+}
+
+.kniffel .block td button {
+  width: 100%;
+  height: 100%;
+  font-family: var(--font-hand);
+}
+
+.kniffel .block td.pencil {
+  color: #8a8f9c;
+  font-weight: 400;
+}
+
+.kniffel .block td.selected {
+  background: var(--table);
+  color: var(--text);
+  font-weight: 700;
+  outline: 2px solid var(--text);
+  outline-offset: -4px;
+}
+
+.kniffel .block td.fresh {
+  animation: entry-arrive 1400ms ease-in-out;
+}
+
+@keyframes entry-arrive {
+  0%,
+  100% {
+    box-shadow: inset 0 0 0 0 var(--accent);
+  }
+  30%,
+  70% {
+    box-shadow: inset 0 0 0 3px var(--accent);
+  }
+}
+
+.kniffel .strike {
+  display: block;
+  width: 70%;
+  height: 8px;
+  margin: 0 auto;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 8' preserveAspectRatio='none'%3E%3Cpath d='M1 5C9 3 17 6 26 3.5S35 3 39 2' fill='none' stroke='%231f3fa8' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E")
+    center / 100% 100% no-repeat;
+}
+
+.kniffel .messages {
+  min-height: 40px;
+  text-align: center;
+}
+
+.kniffel .messages p {
+  margin: 0;
+  min-height: 19px;
+  font-size: 14px;
+}
+
+.kniffel .status {
+  font-weight: 600;
+}
+
+.kniffel .hint {
+  color: var(--text-muted);
+}
+
+.kniffel .tray {
+  border-top: 1.5px solid var(--text-muted);
+  padding-top: 6px;
+}
+
+.kniffel .roll-dots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.kniffel .roll-dots span {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1.5px solid var(--text-muted);
+}
+
+.kniffel .roll-dots span.left {
+  background: var(--text);
+  border-color: var(--text);
+}
+
+.kniffel .dice {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  padding-top: 14px;
+}
+
+.kniffel .die {
+  width: 52px;
+  height: 52px;
+  background: var(--die);
+  border: 3px solid var(--text);
+  border-radius: 6px;
+  transition: translate 160ms ease-out;
+}
+
+.kniffel .die svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: var(--text);
+}
+
+.kniffel .die:disabled {
+  cursor: default;
+}
+
+.kniffel .die.blank {
+  opacity: 0.45;
+}
+
+.kniffel .die.held {
+  translate: 0 -10px;
+  outline: 3px solid var(--text);
+  outline-offset: 3px;
+}
+
+.kniffel .game-end {
+  border-top: 2px solid var(--text);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding-top: 6px;
+}
+
+.kniffel .game-end .results {
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+.kniffel .game-end .results td {
+  padding: 1px 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kniffel .die,
+  .kniffel .block td.fresh {
+    animation: none;
+    transition: none;
+  }
+}
+
+.kniffel .strength {
+  margin-right: 10px;
+  color: var(--text-muted);
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.kniffel .rating-line {
+  margin: 0;
+  color: var(--text-muted);
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.kniffel .simulation {
+  gap: 10px;
+}
+
+.kniffel .simulation h2 {
+  margin-bottom: 0;
+}
+
+.kniffel .seat-choice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+}
+
+.kniffel .seat-choice select {
+  min-height: 44px;
+  min-width: 150px;
+  padding: 0 10px;
+  font: inherit;
+  color: var(--ink);
+  background: var(--paper);
+  border: none;
+  border-radius: 2px;
+}
+
+.kniffel .progress {
+  height: 14px;
+  border: 1.5px solid var(--text);
+  border-radius: 2px;
+}
+
+.kniffel .progress span {
+  display: block;
+  height: 100%;
+  background: var(--text);
+}
+
+.kniffel .button-row .text-button {
+  flex: 1;
+}
+
+.kniffel .paper {
+  background: var(--paper) var(--paper-pattern);
+  color: var(--ink);
+  font-family: var(--font-hand);
+  padding: 8px 12px 12px;
+  border-radius: 1px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.kniffel .paper h3 {
+  margin: 10px 0 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.kniffel .paper .choice {
+  color: var(--ink);
+  border-color: var(--ink);
+  min-height: 36px;
+  min-width: 0;
+  padding: 0 10px;
+  font-family: var(--font-hand);
+}
+
+.kniffel .paper .choice.active {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.kniffel .paper-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.kniffel .paper-note {
+  margin: 8px 0 0;
+  font-size: 13px;
+}
+
+.kniffel .paper table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.kniffel .paper th,
+.kniffel .paper td {
+  padding: 1px 4px;
+  font-size: 15px;
+  line-height: 1.5;
+  border-bottom: 1px solid rgb(31 63 168 / 0.25);
+}
+
+.kniffel .paper th {
+  font-weight: 400;
+  text-align: left;
+}
+
+.kniffel .paper td {
+  font-weight: 700;
+  text-align: right;
+}
+
+.kniffel .paper thead th {
+  text-align: right;
+  border-bottom: 1.5px solid var(--ink);
+}
+
+.kniffel .paper td.loss {
+  color: var(--accent);
+}
+
+.kniffel .matrix {
+  overflow-x: auto;
+}
+
+.kniffel .matrix th,
+.kniffel .matrix td {
+  font-size: 12px;
+  padding: 0 3px;
+  white-space: nowrap;
+}
+
+.kniffel .bars {
+  width: 100%;
+  fill: var(--ink);
+}
+
+.kniffel .bars text {
+  font-family: var(--font-hand);
+  font-size: 11px;
+}
+
+.kniffel .bars line {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}

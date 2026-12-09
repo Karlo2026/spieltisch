@@ -4,7 +4,17 @@ import { decodeTable, encodeValues, solveValues, type ValueTable } from '@kniffe
 import { RULES } from '@kniffel/engine';
 
 /** Die Tabelle liegt bei der App, damit sie mit ihr ausgeliefert und vorab gecacht wird. */
-export const TABLE_PATH = join(import.meta.dirname, '..', '..', 'app', 'public', 'optimal.bin');
+export const TABLE_PATH = join(
+  import.meta.dirname,
+  '..',
+  '..',
+  '..',
+  '..',
+  'app',
+  'public',
+  'kniffel',
+  'optimal.bin',
+);
 
 export function loadTable(): ValueTable | null {
   if (!existsSync(TABLE_PATH)) return null;

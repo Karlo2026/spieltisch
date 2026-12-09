@@ -37,7 +37,17 @@ export interface AppProfiles {
   readonly ladder: readonly BotProfile[];
 }
 
-const APP_PROFILES_FILE = join(import.meta.dirname, '..', '..', 'app', 'public', 'profiles.json');
+const APP_PROFILES_FILE = join(
+  import.meta.dirname,
+  '..',
+  '..',
+  '..',
+  '..',
+  'app',
+  'public',
+  'blanko',
+  'profiles.json',
+);
 
 function profileOf(entrant: Entrant<BotProfile>): BotProfile {
   if (entrant.profile === null)
