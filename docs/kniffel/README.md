@@ -8,11 +8,14 @@ App für das Würfelspiel Kniffel, gebaut nach dem Vorbild von
 - **Labor (Mac, Node):** Bots spielen zehntausende Partien, um Strategien zu finden und Stufen zu
   erzeugen und zu vermessen.
 - **Simulation (optional, auch in der App):** Durchschnitte je Partie, Runde und Feld.
-- **Später:** Online-Mehrspieler über einen Raum-Link.
+- **Online-Mehrspieler** (Phase 10) wird nicht gebaut; das Projekt endet mit Phase 9.
 
 ## Stand
 
-- Phase 8 „Simulation in der App“ ist abgeschlossen: Seite „Simulation“ mit Web Workern, Export und
+- Phase 9 „Großmeister“ ist gemessen und **weggelassen**: Gegen den OptimalBot kommt er auf 50,3 %
+  Siegquote (etwa 2 Elo), das lohnt keine eigene Stufe ([ADR 0009](docs/adr/0009-grossmeister.md)).
+  Die Stufen bleiben Anfänger bis Meister.
+- Phase 8 „Simulation in der App“: Seite „Simulation“ mit Web Workern, Export und
   dem Vergleich „Meine Partien“ gegen den OptimalBot
   ([ADR 0008](docs/adr/0008-simulation-in-der-app.md)). Gleicher Seed liefert dieselben Zahlen wie
   `npm run lab -- simulate`.
@@ -132,7 +135,4 @@ kniffel/
 └─ docs/        Regeln, Architekturentscheidungen, Laborberichte
 ```
 
-`protocol/` und `server/` kommen mit der Mehrspieler-Phase dazu.
-
-Abhängigkeiten zeigen nur nach innen: `app → sim → bots → engine`, `lab → sim → bots → engine` und
-später `server → protocol → bots → engine`.
+Abhängigkeiten zeigen nur nach innen: `app → sim → bots → engine` und `lab → sim → bots → engine`.

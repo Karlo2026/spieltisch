@@ -20,7 +20,7 @@ soll streng typisiert, getestet und frei von totem Code sein. Vorbild ist das Bl
 - **Noch leere Pakete** (in Phase 1 `engine`, `bots`, `sim`, `lab`) haben weder `exports` noch `typecheck` und laufen mit
   `--passWithNoTests` bzw. `--no-error-on-unmatched-pattern`. Die Schalter fallen weg, sobald dort
   Code liegt. Abhängigkeiten zwischen den Paketen werden erst eingetragen, wenn sie genutzt werden.
-- **Später:** `protocol` und `server` in der Mehrspieler-Phase; PWA, Schriften und der
+- **Später:** PWA, Schriften und der
   GitHub-Pages-Workflow mit der App (Phase 6).
 
 ## Abhängigkeiten und ihre Begründung

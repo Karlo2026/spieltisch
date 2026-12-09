@@ -38,7 +38,7 @@ export const BUILTIN_IDS = Object.keys(BUILTIN) as readonly BuiltinId[];
 /** Bei Kniffel ist nichts verdeckt; die Sicht ist der ganze Spielstand. */
 export type KniffelScore = GameScore & Standing;
 
-/** Der Bot eines Teilnehmers; `table` braucht nur ein OptimalBot- oder Großmeister-Profil. */
+/** Der Bot eines Teilnehmers; `table` braucht nur ein OptimalBot-Profil. */
 export function botFor(entrant: Entrant<BotProfile>, table: ValueTable | null): Bot {
   if (entrant.profile !== null) return botFromProfile(entrant.profile, table);
   const builtin = BUILTIN_IDS.find((id) => id === entrant.id);
