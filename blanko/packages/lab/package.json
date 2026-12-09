@@ -1,0 +1,19 @@
+{
+  "name": "@blanko/lab",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node src/main.ts",
+    "test": "vitest run --testTimeout=30000",
+    "lint": "eslint .",
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@blanko/bots": "*",
+    "@blanko/engine": "*"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.2"
+  }
+}
