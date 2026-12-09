@@ -482,3 +482,125 @@ button {
   font-weight: 600;
   font-size: 14px;
 }
+
+/* Simulation */
+.simulation {
+  gap: 10px;
+}
+.simulation h2 {
+  margin-bottom: 0;
+}
+.seat-choice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+}
+.seat-choice select {
+  min-height: 44px;
+  min-width: 150px;
+  padding: 0 10px;
+  font: inherit;
+  color: var(--ink);
+  background: var(--paper);
+  border: none;
+  border-radius: 2px;
+}
+.progress {
+  height: 14px;
+  border: 1.5px solid var(--text);
+  border-radius: 2px;
+}
+.progress span {
+  display: block;
+  height: 100%;
+  background: var(--text);
+}
+.button-row .text-button {
+  flex: 1;
+}
+
+/* Ergebnisse auf Karopapier */
+.paper {
+  background: var(--paper) var(--paper-pattern);
+  color: var(--ink);
+  font-family: var(--font-hand);
+  padding: 8px 12px 12px;
+  border-radius: 1px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.paper h3 {
+  margin: 10px 0 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+.paper .choice {
+  color: var(--ink);
+  border-color: var(--ink);
+  min-height: 36px;
+  min-width: 0;
+  padding: 0 10px;
+  font-family: var(--font-hand);
+}
+.paper .choice.active {
+  background: var(--ink);
+  color: var(--paper);
+}
+.paper-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+.paper-note {
+  margin: 8px 0 0;
+  font-size: 13px;
+}
+.paper table {
+  border-collapse: collapse;
+  width: 100%;
+}
+.paper th,
+.paper td {
+  padding: 1px 4px;
+  font-size: 15px;
+  line-height: 1.5;
+  border-bottom: 1px solid rgb(31 63 168 / 0.25);
+}
+.paper th {
+  font-weight: 400;
+  text-align: left;
+}
+.paper td {
+  font-weight: 700;
+  text-align: right;
+}
+.paper thead th {
+  text-align: right;
+  border-bottom: 1.5px solid var(--ink);
+}
+.paper td.loss {
+  color: var(--accent);
+}
+.matrix {
+  overflow-x: auto;
+}
+.matrix th,
+.matrix td {
+  font-size: 12px;
+  padding: 0 3px;
+  white-space: nowrap;
+}
+.bars {
+  width: 100%;
+  fill: var(--ink);
+}
+.bars text {
+  font-family: var(--font-hand);
+  font-size: 11px;
+}
+.bars line {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}

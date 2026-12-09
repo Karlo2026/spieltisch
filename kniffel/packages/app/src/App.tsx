@@ -5,7 +5,10 @@ import { GameScreen } from './components/GameScreen.tsx';
 import { Menu } from './components/Menu.tsx';
 import { RulesPage } from './components/RulesPage.tsx';
 import { StartScreen } from './components/StartScreen.tsx';
+import { SimulationPage } from './components/SimulationPage.tsx';
 import { StatsPage } from './components/StatsPage.tsx';
+import { addRecord, parseRecords } from './session/sim-store.ts';
+import type { SimRecord } from './session/sim-run.ts';
 import { createBotClient, type ChooseAction } from './session/bot-client.ts';
 import { createMatch, DYNAMIC, nextGame, parseMatch, type Match } from './session/match.ts';
 import { chooseOpponent, initialRating, parseRating, updateRating } from './session/rating.ts';
@@ -14,7 +17,7 @@ import { load, save } from './session/storage.ts';
 import type { PlayerRating } from './session/rating.ts';
 import { tempoById, type Tempo } from './session/tempo.ts';
 
-type Overlay = 'menu' | 'rules' | 'stats' | null;
+type Overlay = 'menu' | 'rules' | 'stats' | 'simulation' | null;
 type Loaded = Assets & { readonly choose: ChooseAction };
 
 export function App() {
@@ -27,6 +30,7 @@ export function App() {
   const [rating, setRating] = useState<PlayerRating | null>(() =>
     load('staerke', parseRating, null),
   );
+  const [records, setRecords] = useState<SimRecord[]>(() => load('simulationen', parseRecords, []));
   const [overlay, setOverlay] = useState<Overlay>(null);
   const [rng] = useState(() => createRng(crypto.getRandomValues(new Uint32Array(1))[0] ?? 1));
 
@@ -90,6 +94,9 @@ export function App() {
           onStats={() => {
             setOverlay('stats');
           }}
+          onSimulation={() => {
+            setOverlay('simulation');
+          }}
         />
       ) : (
         <GameScreen
@@ -129,10 +136,27 @@ export function App() {
           onStats={() => {
             setOverlay('stats');
           }}
+          onSimulation={() => {
+            setOverlay('simulation');
+          }}
           onEnd={() => {
             changeMatch(null);
             setOverlay(null);
           }}
+        />
+      ) : null}
+      {overlay === 'simulation' ? (
+        <SimulationPage
+          levels={levels}
+          table={loaded.table}
+          stats={stats}
+          records={records}
+          onRecord={(record) => {
+            const next = addRecord(records, record);
+            save('simulationen', next);
+            setRecords(next);
+          }}
+          onBack={back}
         />
       ) : null}
       {overlay === 'rules' ? <RulesPage onBack={back} /> : null}

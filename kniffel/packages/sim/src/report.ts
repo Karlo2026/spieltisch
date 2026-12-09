@@ -3,7 +3,7 @@ import type { RunResult } from './run.ts';
 import type { EntrantSummary } from './summary.ts';
 
 /** Deutsche Feldnamen, wie sie auf dem Block stehen. */
-const CATEGORY_LABELS: Readonly<Record<Category, string>> = {
+export const CATEGORY_LABELS: Readonly<Record<Category, string>> = {
   ones: 'Einser',
   twos: 'Zweier',
   threes: 'Dreier',

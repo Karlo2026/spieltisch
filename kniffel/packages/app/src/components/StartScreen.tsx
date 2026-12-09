@@ -16,6 +16,7 @@ interface StartScreenProps {
   readonly onStart: (level: Level | null, bots: number) => void;
   readonly onRules: () => void;
   readonly onStats: () => void;
+  readonly onSimulation: () => void;
 }
 
 const BOT_COUNTS = Array.from({ length: MAX_BOTS }, (_, i) => ({
@@ -31,6 +32,7 @@ export function StartScreen({
   onStart,
   onRules,
   onStats,
+  onSimulation,
 }: StartScreenProps) {
   const [bots, setBots] = useState(1);
   const [choice, setChoice] = useState<Level | null>(levels[1] ?? levels[0] ?? null);
@@ -67,6 +69,9 @@ export function StartScreen({
         </button>
         <button type="button" className="text-button" onClick={onStats}>
           Statistik
+        </button>
+        <button type="button" className="text-button" onClick={onSimulation}>
+          Simulation
         </button>
       </div>
       <div className="main-button-area">

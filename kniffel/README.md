@@ -12,7 +12,11 @@ App für das Würfelspiel Kniffel, gebaut nach dem Vorbild von
 
 ## Stand
 
-- Phase 7 „Dynamischer Modus und Spielerwertung“ ist abgeschlossen: Deine Stärke läuft nach jeder
+- Phase 8 „Simulation in der App“ ist abgeschlossen: Seite „Simulation“ mit Web Workern, Export und
+  dem Vergleich „Meine Partien“ gegen den OptimalBot
+  ([ADR 0008](docs/adr/0008-simulation-in-der-app.md)). Gleicher Seed liefert dieselben Zahlen wie
+  `npm run lab -- simulate`.
+- Phase 7 „Dynamischer Modus und Spielerwertung“: Deine Stärke läuft nach jeder
   Partie mit, „Dynamisch“ wählt passende Gegner ([ADR 0007](docs/adr/0007-dynamischer-modus.md)).
 - Phase 6 „App“: offline spielbar mit vier Stufen, Tempo, Animationen, Statistik
   und Fortsetzen ([ADR 0006](docs/adr/0006-app.md)).
