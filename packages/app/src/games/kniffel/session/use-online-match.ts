@@ -133,7 +133,8 @@ export function useOnlineMatch(
   /** Spielt ab, was ansteht, solange nichts rollt. */
   const playQueue = (): void => {
     for (;;) {
-      if (rollingRef.current !== null) return;
+      // Nur ein echtes Rollen hält die Warteschlange an; „wartet auf den Server“ (alles false) nicht.
+      if (rollingRef.current?.includes(true) === true) return;
       const message = queue.current.shift();
       if (message === undefined) return;
       const current = shownRef.current;

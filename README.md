@@ -90,3 +90,40 @@ Lokal: `npm run dev -w @spieltisch/app` (Entwicklung), `npm run build -w @spielt
 **GitHub-Einstellungen für Pages:** Repository → Settings → Pages → _Build and deployment_ →
 _Source_: **GitHub Actions**. Der Workflow `.github/workflows/pages.yml` testet, baut und
 veröffentlicht bei jedem Push auf `main`.
+
+## Mehrspieler-Server und Render
+
+Ein Server für alle Spiele (`packages/server`, Protokoll in `packages/protocol`). Jeder Raum hat
+ein Spiel, das beim Erstellen festgelegt wird. Einladungen sind Links `…/spieltisch/?raum=CODE`;
+beim Beitreten nennt der Server das Spiel, und die App öffnet es.
+
+```bash
+npm run server
+```
+
+Lokal auf Port 10000. Für die App lokal `VITE_SERVER_URL=ws://localhost:10000` in
+`packages/app/.env.local` setzen (ist ignoriert).
+
+**Auf Render veröffentlichen:**
+
+1. render.com → _New_ → _Web Service_, Repository `karlo2026/spieltisch` verbinden, Branch `main`.
+2. Einstellungen:
+
+   | Feld          | Wert                               |
+   | ------------- | ---------------------------------- |
+   | Runtime       | Node                               |
+   | Build-Befehl  | `npm ci`                           |
+   | Start-Befehl  | `node packages/server/src/main.ts` |
+   | Health Check  | `/health`                          |
+   | Instance Type | Free                               |
+
+   Node ≥ 24 kommt aus `engines` der `package.json`; sonst `NODE_VERSION=24` setzen. `PORT` setzt
+   Render selbst. Der erlaubte Origin bleibt `https://karlo2026.github.io`.
+
+3. GitHub → Settings → Secrets and variables → Actions → _Variables_: `SPIELTISCH_SERVER_URL`
+   mit der Adresse des Dienstes, etwa `wss://spieltisch-xxxx.onrender.com`.
+4. Den Workflow „App veröffentlichen“ neu starten. Danach zeigt die App „Online spielen“.
+5. Erst wenn das läuft, den alten Blanko-Dienst in Render abschalten.
+
+Der Gratis-Plan schläft nach 15 Minuten ohne Verbindung; das erste Verbinden weckt ihn (bis zu
+einer Minute), die App zeigt solange „Server wird geweckt …“.
