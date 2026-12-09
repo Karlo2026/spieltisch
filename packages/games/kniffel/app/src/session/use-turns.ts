@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import type { Action, Category, Held, PlayerId, Rng } from '@kniffel/engine';
+import type { Rng } from '@spieltisch/core';
+import type { Action, Category, Held, PlayerId } from '@kniffel/engine';
 import type { ChooseAction } from './bot-client.ts';
 import { NOTHING, type Selection } from './interaction.ts';
 import { advance, HUMAN, type Match } from './match.ts';

@@ -5,7 +5,7 @@ import { determinize } from './determinize.ts';
 import { knows } from './knowledge.ts';
 import { legalActions } from './legal.ts';
 import { at } from './list.ts';
-import { createRng } from './rng.ts';
+import { createRng } from '@spieltisch/core';
 import { startRound } from './setup.ts';
 import type { GameState } from './state.ts';
 import { getPlayerView } from './view.ts';

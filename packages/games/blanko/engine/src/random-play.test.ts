@@ -3,7 +3,7 @@ import { applyAction } from './apply.ts';
 import { DECK_SIZE } from './cards.ts';
 import { legalActions } from './legal.ts';
 import { at } from './list.ts';
-import { createRng } from './rng.ts';
+import { createRng } from '@spieltisch/core';
 import { scoreRound } from './scoring.ts';
 import { startRound } from './setup.ts';
 import type { GameState } from './state.ts';

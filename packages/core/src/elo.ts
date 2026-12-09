@@ -1,5 +1,3 @@
-import type { RoundRecord } from './chunk.ts';
-
 const ELO_SCALE = 400;
 const ELO_MEAN = 1500;
 /** Virtuelle halbe Siege je Paarung halten Wertungen endlich, auch wenn jemand nie verliert. */
@@ -8,13 +6,15 @@ const MAX_ITERATIONS = 10_000;
 const TOLERANCE = 1e-10;
 
 /**
- * Paarweise Vergleiche: In jeder Runde schlägt jeder Platz alle schlechter platzierten.
+ * Paarweise Vergleiche: `orders` enthält je Partie die Teilnehmer-Indizes von vorn nach hinten.
  * wins[a][b] zählt, wie oft Teilnehmer a vor Teilnehmer b lag.
  */
-export function pairwiseWins(records: readonly RoundRecord[], entrantCount: number): number[][] {
+export function pairwiseWins(
+  orders: Iterable<readonly number[]>,
+  entrantCount: number,
+): number[][] {
   const wins = Array.from({ length: entrantCount }, () => new Array<number>(entrantCount).fill(0));
-  for (const record of records) {
-    const order = record.ranking.map((seat) => record.seats[seat] ?? -1);
+  for (const order of orders) {
     order.forEach((winner, place) => {
       for (const loser of order.slice(place + 1)) {
         const row = wins[winner];

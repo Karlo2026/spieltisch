@@ -1,4 +1,4 @@
-import { createRng } from '@kniffel/engine';
+import { createRng } from '@spieltisch/core';
 import { resultFiles, simulation, tournament } from '@kniffel/sim';
 import { afterAll, describe, expect, it } from 'vitest';
 import { closeWorkers, execute } from './parallel.ts';

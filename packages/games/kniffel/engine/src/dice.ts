@@ -1,4 +1,4 @@
-import type { Rng } from './rng.ts';
+import type { Rng } from '@spieltisch/core';
 
 export const DICE_COUNT = 5;
 export const FACES = 6;

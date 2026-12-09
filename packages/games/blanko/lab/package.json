@@ -11,7 +11,8 @@
   },
   "dependencies": {
     "@blanko/bots": "*",
-    "@blanko/engine": "*"
+    "@blanko/engine": "*",
+    "@spieltisch/core": "*"
   },
   "devDependencies": {
     "@types/node": "^24.19.2"

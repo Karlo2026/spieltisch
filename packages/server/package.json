@@ -13,6 +13,7 @@
     "@blanko/bots": "*",
     "@blanko/engine": "*",
     "@blanko/protocol": "*",
+    "@spieltisch/core": "*",
     "ws": "^8.23.0"
   },
   "devDependencies": {

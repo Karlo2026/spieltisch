@@ -1,4 +1,4 @@
-import type { Rng } from './rng.ts';
+import type { Rng } from '@spieltisch/core';
 
 /** Fisher-Yates-Mischen; liefert eine neue Liste und lässt die Eingabe unverändert. */
 export function shuffle<T>(items: readonly T[], rng: Rng): T[] {

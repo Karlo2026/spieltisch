@@ -1,4 +1,5 @@
-import type { Action, PlayerView, Rng } from '@blanko/engine';
+import type { Rng } from '@spieltisch/core';
+import type { Action, PlayerView } from '@blanko/engine';
 
 /**
  * Gemeinsame Schnittstelle aller Bots (Strategy-Muster). Ein Bot sieht nur seine PlayerView

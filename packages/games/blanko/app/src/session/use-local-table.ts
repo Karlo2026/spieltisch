@@ -1,4 +1,5 @@
 import { freshMemory, recall, rememberAll, type Memory } from '@blanko/bots';
+import type { Rng } from '@spieltisch/core';
 import {
   applyAction,
   getPlayerView,
@@ -7,7 +8,6 @@ import {
   type Action,
   type GameState,
   type RoundScore,
-  type Rng,
 } from '@blanko/engine';
 import { useEffect, useRef, useState } from 'react';
 import { BotClient } from './bot-client.ts';

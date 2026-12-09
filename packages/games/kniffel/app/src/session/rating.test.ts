@@ -11,7 +11,7 @@ import {
   winProbability,
 } from './rating.ts';
 import { createMatch } from './match.ts';
-import { createRng } from '@kniffel/engine';
+import { createRng } from '@spieltisch/core';
 
 const score = (places: number[]): GameScore => ({
   totals: places.map(() => 0),

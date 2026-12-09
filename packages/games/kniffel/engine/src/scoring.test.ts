@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { createRng } from './rng.ts';
-import { placementPointsByPlace, scoreGame } from './scoring.ts';
+import { createRng } from '@spieltisch/core';
+import { scoreGame } from './scoring.ts';
 import { newScoreboard, recordGame } from './session.ts';
 import { game, rulesWith, sheet } from './test-support.ts';
 
@@ -12,17 +12,6 @@ const over = (chances: number[], ties: 'share' | 'lot' = 'share') =>
   );
 
 describe('Platzierungspunkte', () => {
-  it('folgen Blanko; allein am Tisch gibt es 0', () => {
-    expect([1, 2, 3, 4, 5, 6].map(placementPointsByPlace)).toEqual([
-      [0],
-      [2, -2],
-      [2, 0, -2],
-      [2, 1, -1, -2],
-      [2, 1, 0, -1, -2],
-      [2, 1, 0, 0, -1, -2],
-    ]);
-  });
-
   it('gehen nach der Endsumme', () => {
     expect(scoreGame(over([10, 30, 20, 5]))).toEqual({
       totals: [10, 30, 20, 5],

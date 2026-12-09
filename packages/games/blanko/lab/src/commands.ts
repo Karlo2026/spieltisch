@@ -1,6 +1,6 @@
 import { MAX_PLAYERS, MIN_PLAYERS } from '@blanko/engine';
+import { fitElo, pairwiseWins } from '@spieltisch/core';
 import { splitIntoChunks } from './chunk.ts';
-import { fitElo, pairwiseWins } from './elo.ts';
 import type { Entrant } from './entrant.ts';
 import { runChunks } from './parallel.ts';
 import type { RunResult } from './report.ts';
@@ -61,7 +61,12 @@ export async function tournament(
     options.workers,
   );
   const ids = entrants.map((e) => e.id);
-  const ratings = fitElo(pairwiseWins(records, entrants.length));
+  const ratings = fitElo(
+    pairwiseWins(
+      records.map((record) => record.ranking.map((seat) => record.seats[seat] ?? -1)),
+      entrants.length,
+    ),
+  );
   return {
     command: 'tournament',
     options: { profiles: ids, players: playerCount, games: options.games, seed: options.seed },

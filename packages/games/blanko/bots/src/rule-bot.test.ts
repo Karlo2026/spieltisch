@@ -1,4 +1,5 @@
-import { createRng, type Action } from '@blanko/engine';
+import { createRng } from '@spieltisch/core';
+import { type Action } from '@blanko/engine';
 import { describe, expect, it } from 'vitest';
 import { createRuleBot } from './rule-bot.ts';
 import { BASE_PARAMS, cardFor, hidden, known, makeView } from './test-support.ts';

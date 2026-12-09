@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ALL_CARD_IDS, cardOf, rankPoints } from './cards.ts';
-import { createRng } from './rng.ts';
-import { handPoints, placementPointsByPlace, scoreRound } from './scoring.ts';
+import { createRng } from '@spieltisch/core';
+import { handPoints, scoreRound } from './scoring.ts';
 import { shuffle } from './shuffle.ts';
 import { card, scenario } from './test-support.ts';
 
@@ -21,19 +21,6 @@ describe('Punkte einer Hand', () => {
       5,
     );
     expect(handPoints([card(2), null, card(2, 'hearts'), card(3)])).toBe(5);
-  });
-});
-
-describe('Platzierungspunkte', () => {
-  it.each([
-    [2, [2, -2]],
-    [3, [2, 0, -2]],
-    [4, [2, 1, -1, -2]],
-    [5, [2, 1, 0, -1, -2]],
-    [6, [2, 1, 0, 0, -1, -2]],
-  ])('entsprechen bei %i Spielern der Tabelle und ergeben in Summe 0', (playerCount, expected) => {
-    expect(placementPointsByPlace(playerCount)).toEqual(expected);
-    expect(expected.reduce((a, b) => a + b, 0)).toBe(0);
   });
 });
 

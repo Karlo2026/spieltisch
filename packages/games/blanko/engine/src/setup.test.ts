@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { cardOf, DECK_SIZE } from './cards.ts';
 import { knows } from './knowledge.ts';
 import { legalActions } from './legal.ts';
-import { createRng } from './rng.ts';
+import { createRng } from '@spieltisch/core';
 import { startRound } from './setup.ts';
 import { play } from './test-support.ts';
 

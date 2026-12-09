@@ -1,5 +1,5 @@
 import type { BotProfile } from '@kniffel/bots';
-import { createRng } from '@kniffel/engine';
+import { createRng } from '@spieltisch/core';
 import { simulation } from '@kniffel/sim';
 import { execute } from './parallel.ts';
 import { mutateParams } from './param-space.ts';

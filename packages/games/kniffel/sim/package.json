@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@kniffel/bots": "*",
-    "@kniffel/engine": "*"
+    "@kniffel/engine": "*",
+    "@spieltisch/core": "*"
   }
 }

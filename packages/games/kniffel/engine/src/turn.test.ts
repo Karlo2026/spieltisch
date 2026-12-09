@@ -4,7 +4,7 @@ import { applyAction } from './apply.ts';
 import { CATEGORIES } from './categories.ts';
 import { legalActions } from './legal.ts';
 import { at } from './list.ts';
-import { createRng } from './rng.ts';
+import { createRng } from '@spieltisch/core';
 import { startGame } from './setup.ts';
 import type { GameState } from './state.ts';
 import { game, sheet } from './test-support.ts';

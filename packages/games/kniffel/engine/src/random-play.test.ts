@@ -3,7 +3,7 @@ import { applyAction } from './apply.ts';
 import { CATEGORIES } from './categories.ts';
 import { legalActions } from './legal.ts';
 import { at } from './list.ts';
-import { createRng } from './rng.ts';
+import { createRng } from '@spieltisch/core';
 import { RULES, type RuleOptions } from './rules.ts';
 import { scoreGame } from './scoring.ts';
 import { startGame } from './setup.ts';

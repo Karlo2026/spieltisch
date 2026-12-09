@@ -1,4 +1,5 @@
-import { createRng, getPlayerView, legalActions, startRound } from '@blanko/engine';
+import { createRng } from '@spieltisch/core';
+import { getPlayerView, legalActions, startRound } from '@blanko/engine';
 import { describe, expect, it } from 'vitest';
 import { createBotAnswerer } from './bot-request.ts';
 import { BOT_NAMES, freeBotName } from './names.ts';

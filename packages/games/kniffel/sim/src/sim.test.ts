@@ -1,7 +1,7 @@
 import { CATEGORIES } from '@kniffel/engine';
 import { describe, expect, it } from 'vitest';
 import { runChunk, splitIntoChunks } from './chunk.ts';
-import { fitElo } from './elo.ts';
+import { fitElo } from '@spieltisch/core';
 import { builtinEntrant, type Entrant } from './entrant.ts';
 import { seatsForGame } from './line-up.ts';
 import { toCsv, toMarkdown } from './report.ts';

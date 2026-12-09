@@ -3,7 +3,7 @@ import type { Action, GameEvent } from './actions.ts';
 import { applyAction } from './apply.ts';
 import { ALL_CARD_IDS, cardIdOf, cardOf, type CardId, type Rank, type Suit } from './cards.ts';
 import { everyoneMask, type Knowledge } from './knowledge.ts';
-import { createRng, type Rng } from './rng.ts';
+import { createRng, type Rng } from '@spieltisch/core';
 import type { GameState, Phase, PlayerId, Slot } from './state.ts';
 
 export const card = (rank: Rank, suit: Suit = 'clubs'): CardId => cardIdOf(rank, suit);

@@ -1,4 +1,5 @@
-import { CATEGORIES, ROLLS_PER_TURN, type Rng } from '@kniffel/engine';
+import type { Rng } from '@spieltisch/core';
+import { CATEGORIES, ROLLS_PER_TURN } from '@kniffel/engine';
 import type { ChooseAction } from '../session/bot-client.ts';
 import { canHold, mainButton, openEntries, tapDie, tapField } from '../session/interaction.ts';
 import { HUMAN, type Match } from '../session/match.ts';

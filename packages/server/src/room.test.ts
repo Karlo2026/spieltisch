@@ -1,14 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseProfileFile } from '@blanko/bots';
-import {
-  createRng,
-  getPlayerView,
-  legalActions,
-  type Action,
-  type GameState,
-  type Rng,
-} from '@blanko/engine';
+import { createRng, type Rng } from '@spieltisch/core';
+import { getPlayerView, legalActions, type Action, type GameState } from '@blanko/engine';
 import type { ClientMessage, ServerMessage } from '@blanko/protocol';
 import { describe, expect, it } from 'vitest';
 import {

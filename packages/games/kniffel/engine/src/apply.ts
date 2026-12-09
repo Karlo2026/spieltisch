@@ -4,7 +4,7 @@ import { rollDice, type Dice, type Held } from './dice.ts';
 import { extraKniffelBonus, possibleEntries } from './entries.ts';
 import { legalActions } from './legal.ts';
 import { at, replaceAt } from './list.ts';
-import type { Rng } from './rng.ts';
+import type { Rng } from '@spieltisch/core';
 import { openCategories, type Sheet } from './sheet.ts';
 import { nextPlayer, type GameState } from './state.ts';
 

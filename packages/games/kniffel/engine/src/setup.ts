@@ -1,4 +1,4 @@
-import type { Rng } from './rng.ts';
+import type { Rng } from '@spieltisch/core';
 import { RULES, type RuleOptions } from './rules.ts';
 import { chooseFirstStarter } from './session.ts';
 import { EMPTY_SHEET } from './sheet.ts';

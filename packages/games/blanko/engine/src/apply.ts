@@ -2,7 +2,7 @@ import { actionKey, type Action } from './actions.ts';
 import { resolveDrawn } from './drawn-moves.ts';
 import { resolveSpecial } from './special-moves.ts';
 import { legalActions } from './legal.ts';
-import type { Rng } from './rng.ts';
+import type { Rng } from '@spieltisch/core';
 import type { GameState } from './state.ts';
 import type { ActionResult } from './turn.ts';
 import { draw, knock, matchDiscard } from './turn-start-moves.ts';

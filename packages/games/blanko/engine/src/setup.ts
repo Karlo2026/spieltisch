@@ -1,7 +1,7 @@
 import { ALL_CARD_IDS, cardOf, type CardId } from './cards.ts';
 import { everyoneMask, learn, playerMask, type Knowledge } from './knowledge.ts';
 import { at } from './list.ts';
-import type { Rng } from './rng.ts';
+import type { Rng } from '@spieltisch/core';
 import { RULES } from './rules.ts';
 import { shuffle } from './shuffle.ts';
 import {

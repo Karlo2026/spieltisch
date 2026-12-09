@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { CHUNK_SIZE, runChunk, splitIntoChunks } from './chunk.ts';
 import type { Entrant } from './entrant.ts';
 import { seatsForRound } from './line-up.ts';
-import { createRng } from '@blanko/engine';
+import { createRng } from '@spieltisch/core';
 
 const entrants: Entrant[] = [
   { kind: 'random', id: 'zufall' },

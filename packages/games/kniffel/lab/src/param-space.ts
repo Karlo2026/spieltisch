@@ -1,5 +1,5 @@
 import type { RuleParams } from '@kniffel/bots';
-import type { Rng } from '@kniffel/engine';
+import type { Rng } from '@spieltisch/core';
 
 /** Suchbereich je Zahlenparameter des RuleBot. */
 const RANGES = {

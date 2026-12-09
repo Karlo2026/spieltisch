@@ -1,5 +1,6 @@
 import type { BotRequest, Level } from '@blanko/bots';
-import { createRng, type Action, type GameState, type Rng } from '@blanko/engine';
+import { createRng, type Rng } from '@spieltisch/core';
+import { type Action, type GameState } from '@blanko/engine';
 import {
   parseClientMessage,
   ROOM_CODE_ALPHABET,

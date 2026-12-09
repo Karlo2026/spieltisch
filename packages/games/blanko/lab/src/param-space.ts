@@ -1,5 +1,5 @@
 import type { RuleParams } from '@blanko/bots';
-import type { Rng } from '@blanko/engine';
+import type { Rng } from '@spieltisch/core';
 
 /** Suchbereich je Parameter. Bewusst weit, aber innerhalb dessen, was im Spiel Sinn ergibt. */
 interface Range {

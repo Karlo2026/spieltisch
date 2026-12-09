@@ -1,3 +1,4 @@
+import type { Rng } from '@spieltisch/core';
 import {
   ALL_CARD_IDS,
   cardOf,
@@ -5,7 +6,6 @@ import {
   type CardId,
   type PlayerView,
   type Rank,
-  type Rng,
   type SlotView,
 } from '@blanko/engine';
 

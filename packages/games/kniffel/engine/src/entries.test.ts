@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { applyAction } from './apply.ts';
 import { extraKniffelBonus, possibleEntries } from './entries.ts';
-import { createRng } from './rng.ts';
+import { createRng } from '@spieltisch/core';
 import { RULES } from './rules.ts';
 import { game, rulesWith, sheet } from './test-support.ts';
 

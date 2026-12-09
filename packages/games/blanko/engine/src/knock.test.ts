@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { legalActions } from './legal.ts';
-import { createRng } from './rng.ts';
+import { createRng } from '@spieltisch/core';
 import { startRound } from './setup.ts';
 import { card, play, scenario } from './test-support.ts';
 

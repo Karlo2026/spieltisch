@@ -1,9 +1,9 @@
+import type { Rng } from '@spieltisch/core';
 import {
   MIN_PLAYERS,
   type Action,
   type PlayerView,
   type Rank,
-  type Rng,
   type SlotView,
 } from '@blanko/engine';
 import { pickRandom, type Bot } from './bot.ts';

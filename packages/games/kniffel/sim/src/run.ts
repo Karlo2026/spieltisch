@@ -1,6 +1,6 @@
 import { MAX_PLAYERS, MIN_PLAYERS } from '@kniffel/engine';
+import { fitElo } from '@spieltisch/core';
 import { splitIntoChunks, type ChunkTask } from './chunk.ts';
-import { fitElo } from './elo.ts';
 import type { Entrant } from './entrant.ts';
 import { summarize, type EntrantSummary } from './summary.ts';
 import { emptyTally, mergeInto, type Tally } from './tally.ts';

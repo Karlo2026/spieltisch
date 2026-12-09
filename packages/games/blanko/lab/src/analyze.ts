@@ -7,10 +7,10 @@ import {
   type BotProfile,
   type Seat,
 } from '@blanko/bots';
+import { createRng, type Rng } from '@spieltisch/core';
 import {
   applyAction,
   cardOf,
-  createRng,
   getPlayerView,
   handPoints,
   legalActions,
@@ -22,7 +22,6 @@ import {
   type Action,
   type GameState,
   type PlayerView,
-  type Rng,
 } from '@blanko/engine';
 import { addTo, type Tally } from './tally.ts';
 

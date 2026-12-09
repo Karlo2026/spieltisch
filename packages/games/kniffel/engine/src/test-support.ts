@@ -1,6 +1,6 @@
 import type { Category } from './categories.ts';
 import { RULES, type RuleOptions } from './rules.ts';
-import { createRng } from './rng.ts';
+import { createRng } from '@spieltisch/core';
 import { startGame } from './setup.ts';
 import { EMPTY_SHEET, type Sheet } from './sheet.ts';
 import type { GameState } from './state.ts';

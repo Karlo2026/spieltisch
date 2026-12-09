@@ -10,6 +10,7 @@
     "typecheck": "tsc -p ."
   },
   "dependencies": {
-    "@blanko/engine": "*"
+    "@blanko/engine": "*",
+    "@spieltisch/core": "*"
   }
 }

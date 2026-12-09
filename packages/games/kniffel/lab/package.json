@@ -12,7 +12,8 @@
   "dependencies": {
     "@kniffel/bots": "*",
     "@kniffel/engine": "*",
-    "@kniffel/sim": "*"
+    "@kniffel/sim": "*",
+    "@spieltisch/core": "*"
   },
   "devDependencies": {
     "@types/node": "^24.19.2"

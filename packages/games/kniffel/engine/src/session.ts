@@ -1,5 +1,5 @@
 import { at } from './list.ts';
-import type { Rng } from './rng.ts';
+import type { Rng } from '@spieltisch/core';
 import { nextPlayer, type PlayerId } from './state.ts';
 
 /** Wer die erste Partie einer Sitzung beginnt, wird gelost. */

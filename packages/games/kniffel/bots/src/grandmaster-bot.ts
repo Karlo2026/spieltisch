@@ -1,4 +1,5 @@
-import { createRng, type Action, type GameState, type Rng } from '@kniffel/engine';
+import { createRng, type Rng } from '@spieltisch/core';
+import { type Action, type GameState } from '@kniffel/engine';
 import { pickRandom, type Bot } from './bot.ts';
 import { payoff } from './grandmaster/payoff.ts';
 import { playOut, soloState } from './grandmaster/playout.ts';

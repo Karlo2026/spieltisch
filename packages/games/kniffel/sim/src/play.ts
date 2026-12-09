@@ -1,4 +1,5 @@
 import { playGame, type Bot } from '@kniffel/bots';
+import type { Rng } from '@spieltisch/core';
 import {
   CATEGORIES,
   KNIFFEL_POINTS,
@@ -6,7 +7,6 @@ import {
   sheetTotals,
   startGame,
   type PlayerId,
-  type Rng,
 } from '@kniffel/engine';
 import { add, type Tally } from './tally.ts';
 

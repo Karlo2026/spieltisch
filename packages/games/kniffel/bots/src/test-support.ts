@@ -1,6 +1,6 @@
+import { createRng } from '@spieltisch/core';
 import {
   CATEGORIES,
-  createRng,
   legalActions,
   startGame,
   type Action,

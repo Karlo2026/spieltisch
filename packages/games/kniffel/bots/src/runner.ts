@@ -1,10 +1,5 @@
-import {
-  applyAction,
-  legalActions,
-  type GameEvent,
-  type GameState,
-  type Rng,
-} from '@kniffel/engine';
+import type { Rng } from '@spieltisch/core';
+import { applyAction, legalActions, type GameEvent, type GameState } from '@kniffel/engine';
 import type { Bot } from './bot.ts';
 
 /**

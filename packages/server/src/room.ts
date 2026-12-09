@@ -7,6 +7,7 @@ import {
   type Level,
   type Memory,
 } from '@blanko/bots';
+import type { Rng } from '@spieltisch/core';
 import {
   actionKey,
   applyAction,
@@ -22,7 +23,6 @@ import {
   type GameEvent,
   type GameState,
   type PlayerView,
-  type Rng,
   type RoundScore,
   type Scoreboard,
 } from '@blanko/engine';

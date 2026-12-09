@@ -1,4 +1,4 @@
-import { placementPointsByPlace } from '@kniffel/engine';
+import { placementPointsByPlace } from '@spieltisch/core';
 
 /**
  * Platzierungspunkte für `mine` gegen die Endsummen der anderen; bei Gleichstand der Mittelwert

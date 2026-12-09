@@ -1,4 +1,5 @@
 import type { BotProfile } from '@kniffel/bots';
+import type { Rng } from '@spieltisch/core';
 import {
   applyAction,
   newScoreboard,
@@ -10,7 +11,6 @@ import {
   type GameEvent,
   type GameScore,
   type GameState,
-  type Rng,
   type Scoreboard,
 } from '@kniffel/engine';
 

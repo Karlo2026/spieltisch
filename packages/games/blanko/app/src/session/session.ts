@@ -1,11 +1,11 @@
 import { BOT_NAMES, type BotProfile, type Level } from '@blanko/bots';
+import type { Rng } from '@spieltisch/core';
 import {
   newScoreboard,
   recordRound,
   startRound,
   type GameState,
   type RoundScore,
-  type Rng,
   type Scoreboard,
 } from '@blanko/engine';
 

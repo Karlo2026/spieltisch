@@ -1,13 +1,12 @@
+import { createRng, type Rng } from '@spieltisch/core';
 import {
   actionKey,
   applyAction,
-  createRng,
   determinize,
   scoreRound,
   type Action,
   type GameState,
   type PlayerView,
-  type Rng,
 } from '@blanko/engine';
 import { pickRandom, type Bot } from './bot.ts';
 import { createRuleBot, type RuleParams } from './rule-bot.ts';

@@ -1,5 +1,6 @@
 import type { BotProfile } from '@blanko/bots';
-import { createRng, type GameState, type RoundScore, type Rng } from '@blanko/engine';
+import { createRng, type Rng } from '@spieltisch/core';
+import { type GameState, type RoundScore } from '@blanko/engine';
 import { useRef, useState } from 'react';
 import { signed } from '../session/display.ts';
 import { chooseOpponent, updateRating, type PlayerRating } from '../session/rating.ts';

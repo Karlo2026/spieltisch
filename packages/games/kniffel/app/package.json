@@ -17,6 +17,7 @@
     "@kniffel/bots": "*",
     "@kniffel/engine": "*",
     "@kniffel/sim": "*",
+    "@spieltisch/core": "*",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

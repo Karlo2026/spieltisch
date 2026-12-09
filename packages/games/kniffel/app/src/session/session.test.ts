@@ -1,5 +1,6 @@
 import type { BotProfile } from '@kniffel/bots';
-import { createRng, legalActions, type GameState } from '@kniffel/engine';
+import { createRng } from '@spieltisch/core';
+import { legalActions, type GameState } from '@kniffel/engine';
 import { describe, expect, it } from 'vitest';
 import { canHold, mainButton, NOTHING, openEntries, tapDie, tapField } from './interaction.ts';
 import { advance, createMatch, HUMAN, nextGame, parseMatch, type Match } from './match.ts';

@@ -1,4 +1,5 @@
-import { shuffle, type Rng } from '@blanko/engine';
+import type { Rng } from '@spieltisch/core';
+import { shuffle } from '@blanko/engine';
 
 /**
  * Wer an welchem Platz sitzt, als Index in die Teilnehmerliste.

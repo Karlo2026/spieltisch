@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ALL_CARD_IDS, cardOf, rankPoints, type CardId } from './cards.ts';
 import { determinize } from './determinize.ts';
-import { createRng } from './rng.ts';
+import { createRng } from '@spieltisch/core';
 import { card, play, scenario } from './test-support.ts';
 import { getPlayerView } from './view.ts';
 

@@ -1,4 +1,5 @@
-import { applyAction, getPlayerView, legalActions, type GameState, type Rng } from '@blanko/engine';
+import type { Rng } from '@spieltisch/core';
+import { applyAction, getPlayerView, legalActions, type GameState } from '@blanko/engine';
 import type { Bot } from './bot.ts';
 import { freshMemory, recall, updateMemory, type Memory } from './memory.ts';
 

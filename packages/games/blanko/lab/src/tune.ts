@@ -1,5 +1,6 @@
 import type { BotProfile, RuleParams } from '@blanko/bots';
-import { createRng, MAX_PLAYERS, MIN_PLAYERS, type Rng } from '@blanko/engine';
+import { createRng, type Rng } from '@spieltisch/core';
+import { MAX_PLAYERS, MIN_PLAYERS } from '@blanko/engine';
 import type { Entrant } from './entrant.ts';
 import { measureChallenger, type Fitness } from './fitness.ts';
 import { mutateParams, randomParams } from './param-space.ts';

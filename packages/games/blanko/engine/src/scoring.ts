@@ -1,6 +1,6 @@
 import { ALL_CARD_IDS, cardOf, rankPoints, type CardId, type Rank } from './cards.ts';
 import { at } from './list.ts';
-import type { Rng } from './rng.ts';
+import { placementPointsByPlace, type Rng } from '@spieltisch/core';
 import { shuffle } from './shuffle.ts';
 import type { GameState, Hand, PlayerId } from './state.ts';
 
@@ -26,18 +26,6 @@ export function handPoints(hand: Hand): number {
     sum += rankPoints(rank);
   }
   return sum;
-}
-
-/** Platz 1 +2, letzter −2; ab 4 Spielern zusätzlich Platz 2 +1 und vorletzter −1. Summe immer 0. */
-export function placementPointsByPlace(playerCount: number): readonly number[] {
-  const points = new Array<number>(playerCount).fill(0);
-  points[0] = 2;
-  points[playerCount - 1] = -2;
-  if (playerCount >= 4) {
-    points[1] = 1;
-    points[playerCount - 2] = -1;
-  }
-  return points;
 }
 
 /**

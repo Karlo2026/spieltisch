@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createRng } from './rng.ts';
+import { createRng } from '@spieltisch/core';
 import { startRound } from './setup.ts';
 import { play } from './test-support.ts';
 import { getPlayerView } from './view.ts';

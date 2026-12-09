@@ -1,4 +1,5 @@
-import { createRng, legalActions, RULES } from '@kniffel/engine';
+import { createRng } from '@spieltisch/core';
+import { legalActions, RULES } from '@kniffel/engine';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { createOptimalBot, PERFECT } from './optimal-bot.ts';
 import { FIRST_ROLL, SET_COUNT, setId } from './optimal/multisets.ts';

@@ -1,6 +1,6 @@
+import { createRng, type Rng } from '@spieltisch/core';
 import {
   applyAction,
-  createRng,
   legalActions,
   sheetTotals,
   startGame,
@@ -8,7 +8,6 @@ import {
   type Dice,
   type GameState,
   openCategories,
-  type Rng,
   type Sheet,
 } from '@kniffel/engine';
 import type { Bot } from '../bot.ts';

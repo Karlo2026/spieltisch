@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { applyAction } from './apply.ts';
 import { knows } from './knowledge.ts';
 import { legalActions } from './legal.ts';
-import { createRng } from './rng.ts';
+import { createRng } from '@spieltisch/core';
 import { card, play, scenario } from './test-support.ts';
 
 const twoPlayers = () =>

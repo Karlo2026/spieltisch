@@ -1,6 +1,7 @@
 // Web Worker: Die Bots rechnen hier, damit die Oberfläche flüssig bleibt.
 import { botFromProfile, decodeTable, type Bot, type ValueTable } from '@kniffel/bots';
-import { createRng, legalActions, RULES } from '@kniffel/engine';
+import { createRng } from '@spieltisch/core';
+import { legalActions, RULES } from '@kniffel/engine';
 import type { BotMessage } from './bot-client.ts';
 
 let table: ValueTable | null = null;

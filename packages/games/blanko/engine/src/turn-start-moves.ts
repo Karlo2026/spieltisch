@@ -3,7 +3,7 @@ import { cardOf } from './cards.ts';
 import { learn, playerMask, revealToAll } from './knowledge.ts';
 import { at, replaceAt } from './list.ts';
 import { takeFromDrawPile } from './piles.ts';
-import type { Rng } from './rng.ts';
+import type { Rng } from '@spieltisch/core';
 import { RULES } from './rules.ts';
 import type { GameState, Hand } from './state.ts';
 import {

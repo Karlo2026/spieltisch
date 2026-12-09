@@ -1,10 +1,10 @@
+import type { Rng } from '@spieltisch/core';
 import {
   getPlayerView,
   type CardId,
   type GameEvent,
   type GameState,
   type PlayerView,
-  type Rng,
   type SlotView,
 } from '@blanko/engine';
 

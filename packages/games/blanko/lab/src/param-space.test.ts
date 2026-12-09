@@ -1,4 +1,4 @@
-import { createRng } from '@blanko/engine';
+import { createRng } from '@spieltisch/core';
 import { describe, expect, it } from 'vitest';
 import { mutateParams, randomParams } from './param-space.ts';
 

@@ -1,4 +1,4 @@
-import { createRng } from '@blanko/engine';
+import { createRng } from '@spieltisch/core';
 import { describe, expect, it } from 'vitest';
 import { estimateHand, soleLowestProbability } from './estimate.ts';
 import { hidden, known, makeView } from './test-support.ts';

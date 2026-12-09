@@ -1,5 +1,6 @@
 import { playRound } from '@blanko/bots';
-import { chooseFirstDealer, createRng, nextDealer, scoreRound, startRound } from '@blanko/engine';
+import { createRng } from '@spieltisch/core';
+import { chooseFirstDealer, nextDealer, scoreRound, startRound } from '@blanko/engine';
 import { seatFor, type Entrant } from './entrant.ts';
 import { playerCountOf, seatsForRound, type SeatPlan } from './line-up.ts';
 

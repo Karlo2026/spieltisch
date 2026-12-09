@@ -1,5 +1,6 @@
 import type { ValueTable } from '@kniffel/bots';
-import { chooseFirstStarter, createRng } from '@kniffel/engine';
+import { createRng } from '@spieltisch/core';
+import { chooseFirstStarter } from '@kniffel/engine';
 import { botFor, type Entrant } from './entrant.ts';
 import { playerCountOf, seatsForGame, type SeatPlan } from './line-up.ts';
 import { playAndCount } from './play.ts';

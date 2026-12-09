@@ -1,4 +1,5 @@
-import { createRng, scoreRound, startRound } from '@blanko/engine';
+import { createRng } from '@spieltisch/core';
+import { scoreRound, startRound } from '@blanko/engine';
 import { describe, expect, it } from 'vitest';
 import { randomBot } from './random-bot.ts';
 import { createRuleBot } from './rule-bot.ts';

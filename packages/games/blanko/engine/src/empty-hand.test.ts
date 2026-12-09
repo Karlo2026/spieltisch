@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createRng } from './rng.ts';
+import { createRng } from '@spieltisch/core';
 import { handPoints, scoreRound } from './scoring.ts';
 import { card, play, scenario } from './test-support.ts';
 

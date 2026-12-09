@@ -1,4 +1,5 @@
-import { createRng, type Action, type PlayerView } from '@blanko/engine';
+import { createRng } from '@spieltisch/core';
+import { type Action, type PlayerView } from '@blanko/engine';
 import type { Bot } from './bot.ts';
 import { seatFromProfile, type BotProfile } from './profile.ts';
 

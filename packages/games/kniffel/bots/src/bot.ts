@@ -1,4 +1,5 @@
-import type { Action, GameState, Rng } from '@kniffel/engine';
+import type { Rng } from '@spieltisch/core';
+import type { Action, GameState } from '@kniffel/engine';
 
 /**
  * Gemeinsame Schnittstelle aller Bots (Strategy-Muster). Bots sind zustandslos. Bei Kniffel ist

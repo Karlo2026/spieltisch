@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { createRng } from '@kniffel/engine';
+import { createRng } from '@spieltisch/core';
 import { loadAssets, type Assets } from './assets.ts';
 import { GameScreen } from './components/GameScreen.tsx';
 import { Menu } from './components/Menu.tsx';

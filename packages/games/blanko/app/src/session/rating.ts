@@ -1,71 +1,42 @@
-import type { BotProfile } from '@blanko/bots';
-import { placementPointsByPlace, type RoundScore } from '@blanko/engine';
-import type { Level } from '@blanko/bots';
+import type { BotProfile, Level } from '@blanko/bots';
+import type { RoundScore } from '@blanko/engine';
+import {
+  chooseRung,
+  nearestRated,
+  updateRating as updatePlayerRating,
+  type PlayerRating as CoreRating,
+} from '@spieltisch/core';
 import { LOCAL_SEAT } from './session.ts';
 
+export { expectedPlacementPoints, winProbability } from '@spieltisch/core';
+
 /**
- * Elo-Wertung des Menschen für den dynamischen Modus; nur im Einzelspielermodus. Sie liegt auf derselben Skala wie die im
- * Labor gemessenen Bot-Wertungen (400 Punkte Abstand ≙ 10:1 im Zweikampf).
+ * Elo-Wertung des Menschen für den dynamischen Modus; nur im Einzelspielermodus. Gespeichert wird
+ * sie als `{ rating, rounds }` (Schlüssel `blanko.rating.v1`), im Kern heißt `rounds` `played`.
  */
 export interface PlayerRating {
   readonly rating: number;
   readonly rounds: number;
 }
 
-/** Wie stark sich eine Runde insgesamt auswirkt; in den ersten Runden doppelt, damit die Wertung schnell passt. */
-const ROUND_K = 40;
-const PROVISIONAL_ROUNDS = 10;
+const fromCore = (r: CoreRating): PlayerRating => ({ rating: r.rating, rounds: r.played });
 
-/** Wahrscheinlichkeit, im Zweikampf vor einem Gegner zu landen. */
-export function winProbability(rating: number, opponent: number): number {
-  return 1 / (1 + 10 ** ((opponent - rating) / 400));
-}
+/** Die Platzzahl je Platz, aus der Rangfolge der Runde (Blanko lost Gleichstände, es gibt keine). */
+const placesOf = (score: RoundScore): number[] => {
+  const places = score.ranking.map(() => 0);
+  score.ranking.forEach((player, place) => {
+    places[player] = place;
+  });
+  return places;
+};
 
-/**
- * Paarweise Anpassung: Jeder Gegner ist ein Zweikampf, gewonnen, wenn der Mensch vor ihm liegt.
- * Der Faktor wird auf die Gegner verteilt, damit eine Runde zu sechst nicht mehr zählt als zu zweit.
- */
 export function updateRating(
   current: PlayerRating,
   score: RoundScore,
   opponentRating: number,
 ): PlayerRating {
-  const opponents = score.ranking.length - 1;
-  const humanPlace = score.ranking.indexOf(LOCAL_SEAT);
-  const k = (current.rounds < PROVISIONAL_ROUNDS ? 2 * ROUND_K : ROUND_K) / opponents;
-  const expected = winProbability(current.rating, opponentRating);
-  let change = 0;
-  score.ranking.forEach((player, place) => {
-    if (player === LOCAL_SEAT) return;
-    const won = humanPlace < place ? 1 : 0;
-    change += k * (won - expected);
-  });
-  return { rating: current.rating + change, rounds: current.rounds + 1 };
-}
-
-function binomial(n: number, k: number, p: number): number {
-  let coefficient = 1;
-  for (let i = 1; i <= k; i++) coefficient = (coefficient * (n - k + i)) / i;
-  return coefficient * p ** k * (1 - p) ** (n - k);
-}
-
-/**
- * Erwartete Platzierungspunkte gegen einen Tisch aus lauter Gegnern derselben Wertung. Modell: Jeder
- * Zweikampf ist unabhängig; wer k Gegner schlägt, landet auf Platz n − k.
- */
-export function expectedPlacementPoints(
-  rating: number,
-  opponentRating: number,
-  playerCount: number,
-): number {
-  const opponents = playerCount - 1;
-  const p = winProbability(rating, opponentRating);
-  const byPlace = placementPointsByPlace(playerCount);
-  let expected = 0;
-  for (let beaten = 0; beaten <= opponents; beaten++) {
-    expected += binomial(opponents, beaten, p) * (byPlace[opponents - beaten] ?? 0);
-  }
-  return expected;
+  const core = { rating: current.rating, played: current.rounds };
+  return fromCore(updatePlayerRating(core, placesOf(score), LOCAL_SEAT, opponentRating));
 }
 
 /** Das Leiter-Profil, gegen das der Mensch im Schnitt etwa 0 Platzierungspunkte erwartet. */
@@ -74,25 +45,12 @@ export function chooseOpponent(
   rating: number,
   playerCount: number,
 ): BotProfile {
-  let best = ladder[0];
-  let bestGap = Infinity;
-  for (const profile of ladder) {
-    const gap = Math.abs(expectedPlacementPoints(rating, profile.rating ?? 0, playerCount));
-    if (gap < bestGap) {
-      best = profile;
-      bestGap = gap;
-    }
-  }
-  if (best === undefined) throw new Error('Die Leiter ist leer');
-  return best;
+  return chooseRung(ladder, rating, playerCount);
 }
 
 /** Feste Stufe mit der nächstliegenden Wertung, für die Anzeige „etwa Stark“. */
 export function nearestLevel(levels: readonly Level[], rating: number): Level | undefined {
-  return [...levels].sort(
-    (a, b) =>
-      Math.abs((a.profile.rating ?? 0) - rating) - Math.abs((b.profile.rating ?? 0) - rating),
-  )[0];
+  return nearestRated(levels, rating, (level) => level.profile.rating);
 }
 
 /**

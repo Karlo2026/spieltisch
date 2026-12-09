@@ -1,4 +1,4 @@
-import { createRng } from '@blanko/engine';
+import { createRng } from '@spieltisch/core';
 import { describe, expect, it } from 'vitest';
 import { freshMemory, recall, updateMemory } from './memory.ts';
 import { cardFor, hidden, known, makeView } from './test-support.ts';

@@ -1,4 +1,4 @@
-import type { Rng } from '@kniffel/engine';
+import type { Rng } from '@spieltisch/core';
 
 /**
  * Wer an welchem Platz sitzt, als Index in die Teilnehmerliste.

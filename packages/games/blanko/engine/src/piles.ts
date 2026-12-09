@@ -1,6 +1,6 @@
 import type { CardId } from './cards.ts';
 import { forgetAll } from './knowledge.ts';
-import type { Rng } from './rng.ts';
+import type { Rng } from '@spieltisch/core';
 import { RULES } from './rules.ts';
 import { shuffle } from './shuffle.ts';
 import type { GameState } from './state.ts';

@@ -1,4 +1,5 @@
-import { createRng, startGame } from '@kniffel/engine';
+import { createRng } from '@spieltisch/core';
+import { startGame } from '@kniffel/engine';
 import { describe, expect, it } from 'vitest';
 import { greedyBot } from './greedy-bot.ts';
 import { decide, hold, rolled, score } from './test-support.ts';

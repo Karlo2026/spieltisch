@@ -1,8 +1,8 @@
 import { createRater, type Rated } from '@kniffel/bots';
+import { createRng } from '@spieltisch/core';
 import {
   actionKey,
   applyAction,
-  createRng,
   legalActions,
   RULES,
   startGame,

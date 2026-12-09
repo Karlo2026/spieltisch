@@ -1,4 +1,5 @@
-import { actionKey, createRng, type Action } from '@blanko/engine';
+import { createRng } from '@spieltisch/core';
+import { actionKey, type Action } from '@blanko/engine';
 import { describe, expect, it } from 'vitest';
 import { createIsmctsBot } from './ismcts-bot.ts';
 import { BASE_PARAMS, cardFor, consistent, hidden, known, makeView } from './test-support.ts';

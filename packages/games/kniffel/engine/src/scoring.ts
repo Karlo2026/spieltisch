@@ -1,5 +1,5 @@
 import { at } from './list.ts';
-import type { Rng } from './rng.ts';
+import { placementPointsByPlace, type Rng } from '@spieltisch/core';
 import { sheetTotals } from './sheet.ts';
 import type { GameState, PlayerId } from './state.ts';
 
@@ -12,24 +12,6 @@ export interface GameScore {
   readonly places: readonly number[];
   /** Platzierungspunkte je Spieler; bei geteiltem Platz auch halbe. */
   readonly placementPoints: readonly number[];
-}
-
-/**
- * Wie in Blanko: Platz 1 +2, letzter −2; ab 4 Spielern Platz 2 +1 und vorletzter −1.
- * Summe immer 0; allein am Tisch gibt es nichts zu gewinnen.
- */
-export function placementPointsByPlace(playerCount: number): readonly number[] {
-  const points = new Array<number>(playerCount).fill(0);
-  if (playerCount < 2) {
-    return points;
-  }
-  points[0] = 2;
-  points[playerCount - 1] = -2;
-  if (playerCount >= 4) {
-    points[1] = 1;
-    points[playerCount - 2] = -1;
-  }
-  return points;
 }
 
 /** Zufällige Reihenfolge der Spieler als Losentscheid. */

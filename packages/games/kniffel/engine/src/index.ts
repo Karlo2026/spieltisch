@@ -14,9 +14,8 @@ export { DICE_COUNT, FACES, faceCounts, ROLLS_PER_TURN, type Dice, type Held } f
 export { possibleEntries, type Entry } from './entries.ts';
 export { legalActions } from './legal.ts';
 export { categoryPoints } from './points.ts';
-export { createRng, type Rng } from './rng.ts';
 export { RULES, type RuleOptions } from './rules.ts';
-export { placementPointsByPlace, scoreGame, type GameScore } from './scoring.ts';
+export { scoreGame, type GameScore } from './scoring.ts';
 export { chooseFirstStarter, newScoreboard, recordGame, type Scoreboard } from './session.ts';
 export { MAX_PLAYERS, MIN_PLAYERS, startGame, type GameConfig } from './setup.ts';
 export { openCategories, sheetTotals, type Sheet, type SheetTotals } from './sheet.ts';

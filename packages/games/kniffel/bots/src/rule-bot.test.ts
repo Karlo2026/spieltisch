@@ -1,4 +1,5 @@
-import { createRng, legalActions } from '@kniffel/engine';
+import { createRng } from '@spieltisch/core';
+import { legalActions } from '@kniffel/engine';
 import { describe, expect, it } from 'vitest';
 import { createRuleBot } from './rule-bot.ts';
 import { decide, hold, PARAMS, rolled, score } from './test-support.ts';

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { createRng, scoreRound } from '@blanko/engine';
+import { createRng } from '@spieltisch/core';
+import { scoreRound } from '@blanko/engine';
 import { describe, expect, it } from 'vitest';
 import { parseProfileFile } from '@blanko/bots';
 import { completeRound, createSession, startSessionRound, statsKey } from './session/session.ts';
