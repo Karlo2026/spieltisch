@@ -343,7 +343,7 @@
 }
 
 .kniffel .button-row .text-button {
-  flex: 1;
+  flex: 1 1 auto;
 }
 
 .kniffel .paper {
