@@ -5,6 +5,9 @@ dazukommen. Nur zur privaten Nutzung.
 
 ## Stand
 
+- Phase 5 „Ein Server für alle Spiele“ ([ADR 0006](docs/adr/0006-ein-server-fuer-alle-spiele.md)):
+  Blanko und Kniffel online über denselben Server, Einladungslinks öffnen das richtige Spiel;
+  [Anleitung für neue Spiele](docs/neues-spiel.md). Der Render-Dienst ist noch nicht eingerichtet.
 - Angleichung an das alte Kniffel-Repo ([ADR 0005](docs/adr/0005-angleichung-an-kniffel-phase-9.md)):
   Kniffels Großmeister ist weggelassen (ADR 0009 unter `docs/kniffel/adr/`), Phase 8 entfällt.
 - Phase 4 „Eine App“ ([ADR 0004](docs/adr/0004-eine-app.md)): `@spieltisch/app` mit Spieleauswahl,
