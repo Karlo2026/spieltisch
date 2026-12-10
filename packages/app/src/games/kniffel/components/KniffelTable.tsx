@@ -27,6 +27,8 @@ interface KniffelTableProps {
   readonly fresh: Fresh | null;
   readonly rollMs: number;
   readonly onCommit: (action: Action) => void;
+  /** Plätze von Menschen, die gerade nicht verbunden sind (nur online). */
+  readonly offline?: ReadonlySet<number>;
   /** Statt der Würfel und des Knopfes: das Partieende. */
   readonly end: ReactNode;
 }
@@ -44,6 +46,7 @@ export function KniffelTable({
   fresh,
   rollMs,
   onCommit,
+  offline,
   end,
 }: KniffelTableProps) {
   const busy = rolling !== null;
@@ -62,6 +65,7 @@ export function KniffelTable({
         names={names}
         state={state}
         me={me}
+        offline={offline}
         preview={openEntries(state, busy, me)}
         selected={selection.field}
         fresh={fresh}

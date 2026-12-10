@@ -91,6 +91,9 @@ export function parseClientMessage(value: unknown): ClientMessage {
     case 'removeBot':
       only('seat');
       return { type: 'removeBot', seat: index(raw.seat, 'seat') };
+    case 'kick':
+      only('seat');
+      return { type: 'kick', seat: index(raw.seat, 'seat') };
     case 'setLevel':
       only('level');
       return { type: 'setLevel', level: expectString(raw.level, 'level') };
@@ -102,6 +105,7 @@ export function parseClientMessage(value: unknown): ClientMessage {
       only('data');
       return { type: 'preview', data: raw.data };
     case 'addBot':
+    case 'leave':
     case 'start':
     case 'next':
     case 'ping':

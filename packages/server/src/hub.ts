@@ -13,7 +13,9 @@ import {
   createRoom,
   disconnect,
   handle,
+  hasHumans,
   joinRoom,
+  replaceAbsent,
   resumeRoom,
   type Room,
   type RoomResult,
@@ -166,8 +168,24 @@ export class Hub {
     const entry = this.rooms.get(joined.code);
     const seat = entry?.room.seats.findIndex((s) => s.token === joined.token) ?? -1;
     if (entry === undefined || seat === -1) throw new Error('Dieser Raum ist nicht mehr da.');
-    this.deliver(entry, handle(entry.room, seat, message, entry.rng));
-    return joined;
+    const result = handle(entry.room, seat, message, entry.rng);
+    if (message.type === 'leave') {
+      // Wer geht, bekommt nichts mehr; seine Verbindung wird sauber beendet.
+      entry.clients.delete(joined.token);
+      client.close();
+    } else if (message.type === 'kick') {
+      const target = entry.room.seats[message.seat];
+      const removed = target?.kind === 'human' && result.room !== entry.room ? target.token : null;
+      if (removed !== null) {
+        const kicked = entry.clients.get(removed);
+        entry.clients.delete(removed);
+        kicked?.send({ type: 'error', text: 'Du wurdest vom Gastgeber entfernt.' });
+        kicked?.close();
+      }
+    }
+    this.deliver(entry, result);
+    this.dropEmpty(joined.code, entry);
+    return message.type === 'leave' ? null : joined;
   }
 
   private leave(code: string, token: string, client: Client): void {
@@ -235,9 +253,24 @@ export class Hub {
     }, delay);
   }
 
-  /** Löscht Räume, in denen seit EMPTY_ROOM_MS kein Mensch mehr verbunden ist. */
+  /** Ein Raum, in dem kein Mensch mehr sitzt, spielt nicht weiter. */
+  private dropEmpty(code: string, entry: RoomEntry): void {
+    if (!hasHumans(entry.room)) this.rooms.delete(code);
+  }
+
+  /**
+   * Räumt auf: Menschen, die zu lange weg sind, werden durch Bots ersetzt (in der Lobby entfernt),
+   * und Räume, in denen seit EMPTY_ROOM_MS kein Mensch mehr verbunden ist, werden gelöscht.
+   */
   sweep(): void {
     const now = this.options.now();
+    for (const [code, entry] of this.rooms) {
+      const result = replaceAbsent(entry.room, now);
+      if (result.room !== entry.room) {
+        this.deliver(entry, result);
+        this.dropEmpty(code, entry);
+      }
+    }
     for (const [code, entry] of this.rooms) {
       if (entry.emptySince !== null && now - entry.emptySince >= EMPTY_ROOM_MS)
         this.rooms.delete(code);

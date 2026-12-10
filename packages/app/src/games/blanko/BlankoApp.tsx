@@ -1,5 +1,5 @@
 import type { GameProps } from '../../game-props.ts';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { GameScreen } from './components/GameScreen.tsx';
 import { Menu } from './components/Menu.tsx';
 import { BlankoOnline } from './components/BlankoOnline.tsx';
@@ -47,6 +47,8 @@ export function BlankoApp({ onHome, invite = '' }: GameProps) {
     loadOnline(localStorage, 'blanko'),
   );
   const [overlay, setOverlay] = useState<Overlay>(null);
+  /** Hierüber verlässt das Menü den Online-Raum endgültig (siehe `OnlineRoom`). */
+  const leaveRef = useRef<(() => void) | null>(null);
   const [stats, setStats] = useState<Stats>(() => loadStats(localStorage));
   const [tempo, setTempo] = useState<Tempo>(() => loadTempo(localStorage));
   const changeTempo = (next: Tempo): void => {
@@ -153,6 +155,7 @@ export function BlankoApp({ onHome, invite = '' }: GameProps) {
           }}
           onMenu={toMenu}
           onEnd={endGame}
+          leaveRef={leaveRef}
         />
       ) : null}
       {game?.kind === 'local' ? (
@@ -184,9 +187,11 @@ export function BlankoApp({ onHome, invite = '' }: GameProps) {
           onStats={() => {
             setOverlay('stats');
           }}
+          endLabel={game?.kind === 'online' ? 'Raum verlassen' : undefined}
           onEnd={() => {
             setOverlay(null);
-            setGame(null);
+            if (game?.kind === 'online' && leaveRef.current !== null) leaveRef.current();
+            else setGame(null);
           }}
         />
       ) : null}

@@ -1,5 +1,5 @@
 import type { GameProps } from '../../game-props.ts';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createRng } from '@spieltisch/core';
 import { GameMenu } from '../../ui/GameMenu.tsx';
 import { OnlineStart } from '../../online/OnlineStart.tsx';
@@ -43,6 +43,8 @@ export function KniffelApp({ onHome, invite = '' }: GameProps) {
   );
   const [records, setRecords] = useState<SimRecord[]>(() => load('simulationen', parseRecords, []));
   const [overlay, setOverlay] = useState<Overlay>(null);
+  /** Hierüber verlässt das Menü den Online-Raum endgültig (siehe `OnlineRoom`). */
+  const leaveRef = useRef<(() => void) | null>(null);
   /** Online-Sitzung, wenn eine läuft; sie ersetzt den lokalen Tisch. */
   const [online, setOnline] = useState<{ readonly entry: Entry; readonly id: number } | null>(null);
   /** Die Online-Startseite ist offen; ein Einladungslink öffnet sie gleich. */
@@ -136,6 +138,7 @@ export function KniffelApp({ onHome, invite = '' }: GameProps) {
             setOnline(null);
             setOverlay(null);
           }}
+          leaveRef={leaveRef}
         />
       ) : null}
       {online === null && !onlineStart && match === null ? (
@@ -208,11 +211,11 @@ export function KniffelApp({ onHome, invite = '' }: GameProps) {
               },
             },
             {
-              label: 'Online beenden',
+              label: 'Raum verlassen',
               onClick: () => {
-                setOnline(null);
-                setOnlineStart(false);
                 setOverlay(null);
+                if (leaveRef.current !== null) leaveRef.current();
+                else setOnline(null);
               },
             },
           ]}

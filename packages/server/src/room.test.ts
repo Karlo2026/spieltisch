@@ -11,7 +11,10 @@ import {
   createRoom,
   disconnect,
   handle,
+  hasHumans,
   joinRoom,
+  replaceAbsent,
+  REPLACE_AFTER_MS,
   resumeRoom,
   type Envelope,
   type Room,
@@ -295,5 +298,73 @@ describe('Abwesende Spieler', () => {
     expect(automaticMove(back, 10 * ABSENT_MS)).toBeNull();
     // Ein Bot-Zug, der noch gerechnet wurde, verfällt; Ben zieht selbst.
     expect(applyAutomatic(back, 1, { type: 'draw' }, createRng(1), 10 * ABSENT_MS).room).toBe(back);
+  });
+});
+
+describe('Verlassen und Ersetzen', () => {
+  it('nimmt in der Lobby den Platz weg und gibt das Amt des Gastgebers weiter', () => {
+    const rng = createRng(1);
+    let room = create('Anna', TOKENS[0] ?? '').room;
+    room = entered(joinRoom(room, 'Ben', TOKENS[1] ?? '')).room;
+    room = handle(room, 0, { type: 'addBot' }, rng).room;
+    const result = handle(room, 0, { type: 'leave' }, rng);
+    expect(result.room.seats.map((s) => s.name)).toEqual(['Ben', 'Karl']);
+    expect(result.room.host).toBe(0);
+    // Ben rückt auf Platz 0 und erfährt das.
+    expect(messagesFor(result.outbox, 0, 'joined')).toEqual([
+      { type: 'joined', room: 'ABCD', game: 'blanko', seat: 0, token: TOKENS[1] },
+    ]);
+    expect(messagesFor(result.outbox, 0, 'lobby')).toHaveLength(1);
+  });
+
+  it('lässt im Spiel einen Bot auf demselben Platz weiterspielen', () => {
+    const { room } = startedRoom(2);
+    const rng = createRng(1);
+    const result = handle(room, 1, { type: 'leave' }, rng);
+    expect(result.room.seats[1]).toMatchObject({ name: 'Ben', kind: 'bot', token: null });
+    expect(gameOf(result.room)).toBe(gameOf(room));
+    const lobby = messagesFor(result.outbox, 0, 'lobby')[0];
+    expect(lobby).toMatchObject({
+      seats: [{ bot: false }, { name: 'Ben', bot: true }, { bot: true }],
+    });
+    // Ist er am Zug, rechnet jetzt ein Bot für ihn.
+    for (let seed = 1; seed <= 30; seed++) {
+      const started = startedRoom(seed).room;
+      if (gameOf(started)?.current !== 1) continue;
+      const left = handle(started, 1, { type: 'leave' }, rng).room;
+      expect(automaticMove(left, 0)?.seat).toBe(1);
+      return;
+    }
+    throw new Error('Ben kommt nie als Erster dran');
+  });
+
+  it('lässt nur den Gastgeber andere Menschen entfernen', () => {
+    const { room } = startedRoom(3);
+    const rng = createRng(1);
+    expect(errorsFor(handle(room, 1, { type: 'kick', seat: 0 }, rng), 1)).toHaveLength(1);
+    expect(errorsFor(handle(room, 0, { type: 'kick', seat: 0 }, rng), 0)).toHaveLength(1);
+    expect(errorsFor(handle(room, 0, { type: 'kick', seat: 2 }, rng), 0)).toHaveLength(1);
+    const kicked = handle(room, 0, { type: 'kick', seat: 1 }, rng);
+    expect(kicked.room.seats[1]?.kind).toBe('bot');
+    expect(errorsFor(kicked, 0)).toHaveLength(0);
+  });
+
+  it('ersetzt nach fünf Minuten Abwesenheit endgültig, solange noch jemand verbunden ist', () => {
+    const { room } = startedRoom(4);
+    const away = disconnect(room, 1, 1000).room;
+    expect(replaceAbsent(away, 1000 + REPLACE_AFTER_MS - 1).room).toBe(away);
+    const replaced = replaceAbsent(away, 1000 + REPLACE_AFTER_MS);
+    expect(replaced.room.seats[1]).toMatchObject({ name: 'Ben', kind: 'bot' });
+    expect(messagesFor(replaced.outbox, 0, 'lobby')).toHaveLength(1);
+    // Sind alle weg, bleiben die Plätze (Neustart aller Handys).
+    const nobody = disconnect(away, 0, 1000).room;
+    expect(replaceAbsent(nobody, 1000 + 10 * REPLACE_AFTER_MS).room).toBe(nobody);
+  });
+
+  it('meldet, wenn kein Mensch mehr am Tisch sitzt', () => {
+    const rng = createRng(1);
+    const room = handle(create('Anna', TOKENS[0] ?? '').room, 0, { type: 'addBot' }, rng).room;
+    expect(hasHumans(room)).toBe(true);
+    expect(hasHumans(handle(room, 0, { type: 'leave' }, rng).room)).toBe(false);
   });
 });

@@ -53,6 +53,22 @@ Die Hülle ist für alle Spiele gleich und kennt nur `core`:
   läuft, öffnet es und übergibt den Code an dessen Online-Startseite.
 - Die Spielerwertung und die Statistik zählen online nicht, wie bei Blanko.
 
+## Nachtrag: Verlassen, Rauswerfen, Ersetzen
+
+- `leave`: Wer den Raum endgültig verlässt, gibt den Platz frei (Lobby) oder lässt einen Bot auf
+  demselben Platz mit demselben Namen und dem Wissen des Menschen weiterspielen (Spiel). War es
+  der Gastgeber, geht das Amt an den nächsten Menschen. Sitzt kein Mensch mehr am Tisch, löscht
+  der Hub den Raum sofort.
+- `kick { seat }`: Nur der Gastgeber, nur gegen andere Menschen; wirkt wie `leave`. Der Entfernte
+  bekommt „Du wurdest vom Gastgeber entfernt.“ und wird nicht neu verbunden.
+- Automatisch: Wer 5 Minuten (`REPLACE_AFTER_MS`) nicht verbunden war, wird beim Aufräumen
+  ersetzt, sofern noch jemand verbunden ist. Sind alle weg (etwa nach einem Neustart aller
+  Handys), bleiben die Plätze bis zum Löschen nach 30 Minuten.
+- Anzeige: In beiden Spielen steht „ist offline“ am Namen. Eine Leiste unter der Kopfzeile sagt,
+  was dann passiert; der Gastgeber kann sofort „Durch Bot ersetzen“ (Lobby: „Entfernen“). In der
+  Lobby und im Menü gibt es „Raum verlassen“.
+- Layout: Die Knopfreihe der Kniffel-Startseite bricht auf schmalen Handys um, statt zu überlaufen.
+
 ## Abweichungen und Folgen
 
 - `@blanko/protocol` heißt `@spieltisch/protocol`, `@blanko/server` heißt `@spieltisch/server`.

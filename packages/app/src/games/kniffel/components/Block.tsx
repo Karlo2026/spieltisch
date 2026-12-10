@@ -21,10 +21,21 @@ interface BlockProps {
   readonly onTap: (category: Category) => void;
   /** Der eigene Platz; seine Spalte ist die, in die getippt wird. */
   readonly me?: number;
+  /** Plätze von Menschen, die gerade nicht verbunden sind (nur online). */
+  readonly offline?: ReadonlySet<number>;
 }
 
 /** Der Kniffelblock: eine Spalte je Spieler. */
-export function Block({ names, state, preview, selected, fresh, onTap, me = HUMAN }: BlockProps) {
+export function Block({
+  names,
+  state,
+  preview,
+  selected,
+  fresh,
+  onTap,
+  me = HUMAN,
+  offline,
+}: BlockProps) {
   const totals = state.sheets.map((sheet) => sheetTotals(sheet, state.rules));
   const running = state.phase.kind !== 'gameOver';
 
@@ -94,6 +105,9 @@ export function Block({ names, state, preview, selected, fresh, onTap, me = HUMA
                 className={running && state.current === player ? 'current' : undefined}
               >
                 {name}
+                {offline?.has(player) === true ? (
+                  <span className="offline-mark">offline</span>
+                ) : null}
               </th>
             ))}
           </tr>

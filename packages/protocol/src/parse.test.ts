@@ -30,7 +30,8 @@ describe('parseClientMessage', () => {
       type: 'setLevel',
       level: 'stark',
     });
-    for (const type of ['addBot', 'start', 'next', 'ping'] as const) {
+    expect(parseClientMessage({ type: 'kick', seat: 1 })).toEqual({ type: 'kick', seat: 1 });
+    for (const type of ['addBot', 'leave', 'start', 'next', 'ping'] as const) {
       expect(parseClientMessage({ type })).toEqual({ type });
     }
   });
@@ -54,6 +55,8 @@ describe('parseClientMessage', () => {
     ['Spielkennung mit Großbuchstaben', { type: 'create', game: 'Kniffel', name: 'A' }],
     ['Spielkennung fehlt', { type: 'create', name: 'A' }],
     ['negativer Platz', { type: 'removeBot', seat: -1 }],
+    ['kick ohne Platz', { type: 'kick' }],
+    ['leave mit Feld', { type: 'leave', seat: 1 }],
     ['Platz keine ganze Zahl', { type: 'removeBot', seat: 1.5 }],
     ['falscher Schlüssel', { type: 'resume', room: 'ABCD', token: 'x' }],
     ['alter Typ nextRound', { type: 'nextRound' }],

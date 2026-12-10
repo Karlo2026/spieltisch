@@ -8,16 +8,26 @@ interface MenuProps {
   readonly onRules: () => void;
   readonly onStats: () => void;
   readonly onEnd: () => void;
+  /** Beschriftung des letzten Knopfs; online „Raum verlassen“. */
+  readonly endLabel?: string;
 }
 
-export function Menu({ tempo, onTempo, onResume, onRules, onStats, onEnd }: MenuProps) {
+export function Menu({
+  tempo,
+  onTempo,
+  onResume,
+  onRules,
+  onStats,
+  onEnd,
+  endLabel = 'Sitzung beenden',
+}: MenuProps) {
   return (
     <GameMenu
       entries={[
         { label: 'Weiterspielen', onClick: onResume, primary: true },
         { label: 'Regeln', onClick: onRules },
         { label: 'Statistik', onClick: onStats },
-        { label: 'Sitzung beenden', onClick: onEnd },
+        { label: endLabel, onClick: onEnd },
       ]}
       tempos={TEMPOS}
       tempo={tempo}

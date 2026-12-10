@@ -1,3 +1,4 @@
+import type { RefObject } from 'react';
 import { OnlineRoom } from '../../../online/OnlineRoom.tsx';
 import type { Entry, SavedSeat } from '../../../online/online.ts';
 import { SessionSheet } from '../../../ui/SessionSheet.tsx';
@@ -14,6 +15,7 @@ interface BlankoOnlineProps {
   readonly onSeat: (seat: SavedSeat | null) => void;
   readonly onMenu: () => void;
   readonly onEnd: () => void;
+  readonly leaveRef: RefObject<(() => void) | null>;
 }
 
 /** Blanko online: der Tisch aus der lokalen Version, gespeist vom Server. */
@@ -24,6 +26,7 @@ export function BlankoOnline({
   onSeat,
   onMenu,
   onEnd,
+  leaveRef,
 }: BlankoOnlineProps) {
   return (
     <OnlineRoom
@@ -34,6 +37,7 @@ export function BlankoOnline({
       onSeat={onSeat}
       onMenu={onMenu}
       onEnd={onEnd}
+      leaveRef={leaveRef}
       useTable={(connection) => useOnlineTable(connection, tempo)}
       roundLabel={(online) => `Runde ${String(online.round)}`}
       renderPlay={(online, { connection, isHost, hostName, offline }) => (

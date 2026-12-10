@@ -445,3 +445,14 @@
   stroke: var(--ink);
   stroke-width: 1.5;
 }
+
+.kniffel .offline-mark {
+  display: block;
+  font-family: var(--font-main);
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--table);
+  background: var(--text-muted);
+  padding: 0 4px;
+  border-radius: 2px;
+}

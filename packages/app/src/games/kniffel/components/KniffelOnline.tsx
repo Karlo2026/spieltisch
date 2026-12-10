@@ -1,3 +1,4 @@
+import type { RefObject } from 'react';
 import { OnlineRoom } from '../../../online/OnlineRoom.tsx';
 import type { Entry, SavedSeat } from '../../../online/online.ts';
 import type { Tempo } from '../session/tempo.ts';
@@ -12,6 +13,7 @@ interface KniffelOnlineProps {
   readonly onSeat: (seat: SavedSeat | null) => void;
   readonly onMenu: () => void;
   readonly onEnd: () => void;
+  readonly leaveRef: RefObject<(() => void) | null>;
 }
 
 /** Kniffel online: derselbe Tisch wie gegen Bots, gespeist vom Server, der würfelt. */
@@ -22,6 +24,7 @@ export function KniffelOnline({
   onSeat,
   onMenu,
   onEnd,
+  leaveRef,
 }: KniffelOnlineProps) {
   return (
     <OnlineRoom
@@ -32,9 +35,10 @@ export function KniffelOnline({
       onSeat={onSeat}
       onMenu={onMenu}
       onEnd={onEnd}
+      leaveRef={leaveRef}
       useTable={(connection, seat) => useOnlineMatch(connection, tempo, seat)}
       roundLabel={(match) => `Partie ${String(match.round)}`}
-      renderPlay={(match, { connection, seat, isHost, hostName }) => (
+      renderPlay={(match, { connection, seat, isHost, hostName, offline }) => (
         <KniffelTable
           names={match.names}
           state={match.state}
@@ -47,6 +51,7 @@ export function KniffelOnline({
           fresh={match.fresh}
           rollMs={tempo.rollMs}
           onCommit={match.commit}
+          offline={offline}
           end={
             match.result !== null && match.rolling === null ? (
               <GameEnd

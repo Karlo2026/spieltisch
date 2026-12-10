@@ -2,6 +2,8 @@
 export const ROOM_CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 export const ROOM_CODE_LENGTH = 4;
 export const MAX_NAME_LENGTH = 16;
+/** Wer so lange nicht verbunden war, wird endgültig durch einen Bot ersetzt (in der Lobby entfernt). */
+export const REPLACE_AFTER_MS = 5 * 60_000;
 /** WebSocket-Schließcode: Der Server hat die Verbindung absichtlich beendet, nicht neu verbinden. */
 export const CLOSE_NO_RETRY = 4000;
 
@@ -18,6 +20,10 @@ export type ClientMessage =
   | { readonly type: 'resume'; readonly room: string; readonly token: string }
   | { readonly type: 'addBot' }
   | { readonly type: 'removeBot'; readonly seat: number }
+  /** Den Raum endgültig verlassen: In der Lobby verschwindet der Platz, im Spiel übernimmt ein Bot. */
+  | { readonly type: 'leave' }
+  /** Nur der Gastgeber: einen anderen Menschen entfernen (Lobby) oder durch einen Bot ersetzen (Spiel). */
+  | { readonly type: 'kick'; readonly seat: number }
   | { readonly type: 'setLevel'; readonly level: string }
   | { readonly type: 'start' }
   /** Nächste Runde oder Partie. */

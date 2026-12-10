@@ -1,8 +1,9 @@
 import type { LobbyMessage } from '@spieltisch/protocol';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type RefObject, type ReactNode } from 'react';
 import { Connection, type LinkState } from './connection.ts';
 import { Lobby } from './Lobby.tsx';
 import type { Entry, SavedSeat } from './online.ts';
+import { Presence } from './Presence.tsx';
 
 /** Was das Spiel zeigt, wenn gespielt wird. */
 interface PlayContext {
@@ -26,6 +27,11 @@ interface OnlineRoomProps<Table> {
   readonly onSeat: (seat: SavedSeat | null) => void;
   readonly onMenu: () => void;
   readonly onEnd: () => void;
+  /**
+   * Das Menü außerhalb dieser Komponente kann hierüber den Raum endgültig verlassen: Der Platz wird
+   * frei (Lobby) oder von einem Bot übernommen (Spiel), danach geht es zurück.
+   */
+  readonly leaveRef: RefObject<(() => void) | null>;
   /** Das Spiel macht aus den Nachrichten des Servers seinen Tisch; null, solange nichts läuft. */
   readonly useTable: (connection: Connection, seat: number) => Table | null;
   /** „Runde 3“ oder „Partie 3“. */
@@ -53,6 +59,7 @@ export function OnlineRoom<Table>({
   onSeat,
   onMenu,
   onEnd,
+  leaveRef,
   useTable,
   roundLabel,
   renderPlay,
@@ -106,6 +113,17 @@ export function OnlineRoom<Table>({
       connection.stop();
     };
   }, [connection]);
+
+  useEffect(() => {
+    leaveRef.current = () => {
+      connection.send({ type: 'leave' });
+      onSeatRef.current(null);
+      onEnd();
+    };
+    return () => {
+      leaveRef.current = null;
+    };
+  });
 
   useEffect(() => {
     if (error === null) return;
@@ -170,6 +188,13 @@ export function OnlineRoom<Table>({
         </button>
       </header>
       {note === '' ? null : <p className="link-note">{note}</p>}
+      <Presence
+        lobby={lobby}
+        seat={joined.seat}
+        onKick={(target) => {
+          connection.send({ type: 'kick', seat: target });
+        }}
+      />
       {playing ? (
         renderPlay(table, {
           connection,
@@ -188,6 +213,9 @@ export function OnlineRoom<Table>({
           lobby={lobby}
           onSend={(message) => {
             connection.send(message);
+          }}
+          onLeave={() => {
+            leaveRef.current?.();
           }}
         />
       )}

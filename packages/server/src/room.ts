@@ -6,12 +6,13 @@ import {
   type Scoreboard,
   type Standing,
 } from '@spieltisch/core';
-import type {
-  ClientMessage,
-  LobbyMessage,
-  RoomPhase,
-  ServerMessage,
-  UpdateMessage,
+import {
+  REPLACE_AFTER_MS,
+  type ClientMessage,
+  type LobbyMessage,
+  type RoomPhase,
+  type ServerMessage,
+  type UpdateMessage,
 } from '@spieltisch/protocol';
 import type { Driver, Mind } from './driver.ts';
 
@@ -72,6 +73,7 @@ export interface AutomaticMove {
 
 /** Ist ein Mensch am Zug und so lange nicht verbunden, spielt ein Bot der Raum-Stufe für ihn. */
 export const ABSENT_MS = 60_000;
+export { REPLACE_AFTER_MS };
 
 const sameName = (a: string, b: string): boolean => a.toLowerCase() === b.toLowerCase();
 
@@ -279,6 +281,67 @@ function removeSeat(room: Room, removed: number): RoomResult {
 }
 
 /**
+ * Ein Mensch geht endgültig (selbst, vom Gastgeber entfernt oder nach zu langer Abwesenheit). In
+ * der Lobby verschwindet sein Platz; läuft eine Runde, übernimmt ein Bot denselben Platz mit
+ * demselben Namen und dem Wissen des Menschen. War er Gastgeber, geht das Amt an den nächsten
+ * Menschen. Gibt es danach keinen Menschen mehr, merkt der Hub, dass der Raum leer ist.
+ */
+function releaseSeat(room: Room, seat: number): RoomResult {
+  const gone = room.seats[seat];
+  if (gone?.kind !== 'human') return { room, outbox: [] };
+  const wasHost = seat === room.host;
+  if (room.phase === 'lobby') {
+    const removed = removeSeat(room, seat);
+    const remaining = removed.room.seats.findIndex((s) => s.kind === 'human');
+    const next: Room =
+      wasHost && remaining !== -1 ? { ...removed.room, host: remaining } : removed.room;
+    return {
+      room: next,
+      outbox: [
+        ...removed.outbox.filter((e) => e.message.type === 'joined'),
+        ...toHumans(next, lobbyMessage(next)),
+      ],
+    };
+  }
+  const seats = room.seats.map((s, i) =>
+    i === seat
+      ? { ...s, kind: 'bot' as const, token: null, connected: true, offlineSince: null }
+      : s,
+  );
+  const heir = seats.findIndex((s) => s.kind === 'human');
+  const next: Room = { ...room, seats, host: wasHost && heir !== -1 ? heir : room.host };
+  return { room: next, outbox: toHumans(next, lobbyMessage(next)) };
+}
+
+/** Wer ist ein Mensch und länger als `REPLACE_AFTER_MS` nicht verbunden? */
+function absentTooLong(room: Room, now: number): number[] {
+  return room.seats.flatMap((s, i) =>
+    s.kind === 'human' &&
+    !s.connected &&
+    s.offlineSince !== null &&
+    now - s.offlineSince >= REPLACE_AFTER_MS
+      ? [i]
+      : [],
+  );
+}
+
+/** Ersetzt die zu lange abwesenden Menschen; liefert den neuen Raum und die Nachrichten. */
+export function replaceAbsent(room: Room, now: number): RoomResult {
+  let result: RoomResult = { room, outbox: [] };
+  // Sind alle weg (etwa nach einem Neustart aller Handys), bleiben die Plätze bis zum Aufräumen.
+  if (!room.seats.some((s) => s.kind === 'human' && s.connected)) return result;
+  // Von hinten, weil in der Lobby beim Entfernen spätere Plätze aufrücken.
+  for (const seat of absentTooLong(room, now).reverse()) {
+    const next = releaseSeat(result.room, seat);
+    result = { room: next.room, outbox: [...result.outbox, ...next.outbox] };
+  }
+  return result;
+}
+
+/** Gibt es noch einen Menschen am Tisch? */
+export const hasHumans = (room: Room): boolean => room.seats.some((s) => s.kind === 'human');
+
+/**
  * Kern der Raum-Logik: verarbeitet eine geprüfte Nachricht eines Platzes und liefert den neuen Raum
  * und die zu verschickenden Nachrichten. Beitritt, Rückkehr und Auskunft laufen über joinRoom,
  * resumeRoom und den Hub, weil es vorher noch keinen Platz gibt.
@@ -314,6 +377,15 @@ export function handle(room: Room, seat: number, message: ClientMessage, rng: Rn
       if (room.seats[message.seat]?.kind !== 'bot')
         return error(room, seat, 'Auf diesem Platz sitzt kein Bot.');
       return removeSeat(room, message.seat);
+    case 'leave':
+      return releaseSeat(room, seat);
+    case 'kick': {
+      if (!isHost) return error(room, seat, 'Nur der Gastgeber kann Mitspieler entfernen.');
+      if (message.seat === seat || room.seats[message.seat]?.kind !== 'human') {
+        return error(room, seat, 'Auf diesem Platz sitzt kein anderer Mensch.');
+      }
+      return releaseSeat(room, message.seat);
+    }
     case 'setLevel': {
       if (!isHost || room.phase === 'playing')
         return error(room, seat, 'Nur der Gastgeber kann zwischen den Runden die Stufe wählen.');

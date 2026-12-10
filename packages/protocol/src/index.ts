@@ -2,6 +2,7 @@ export {
   CLOSE_NO_RETRY,
   MAX_NAME_LENGTH,
   ROOM_CODE_ALPHABET,
+  REPLACE_AFTER_MS,
   ROOM_CODE_LENGTH,
   type ClientMessage,
   type LevelInfo,

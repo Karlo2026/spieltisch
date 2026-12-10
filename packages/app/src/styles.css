@@ -506,3 +506,31 @@ button {
   color: var(--table);
   background: var(--text-muted);
 }
+
+/* Wer offline ist, und was dann passiert (Online) */
+.presence {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.presence p {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  color: var(--table);
+  background: var(--text-muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.presence .text-button {
+  flex: none;
+  color: var(--table);
+  border-color: var(--table);
+}

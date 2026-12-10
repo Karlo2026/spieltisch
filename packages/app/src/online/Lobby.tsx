@@ -8,6 +8,8 @@ interface LobbyProps {
   readonly seat: number;
   readonly lobby: LobbyMessage;
   readonly onSend: (message: ClientMessage) => void;
+  /** Den Raum endgültig verlassen. */
+  readonly onLeave: () => void;
 }
 
 function seatNote(lobby: LobbyMessage, index: number): string {
@@ -19,7 +21,7 @@ function seatNote(lobby: LobbyMessage, index: number): string {
 }
 
 /** Vor dem Start: wer am Tisch sitzt, Einladung teilen; der Gastgeber setzt Bots und Stufe. */
-export function Lobby({ gameName, room, seat, lobby, onSend }: LobbyProps) {
+export function Lobby({ gameName, room, seat, lobby, onSend, onLeave }: LobbyProps) {
   const [shareNote, setShareNote] = useState('');
   const host = lobby.host === seat;
   const hostName = lobby.seats[lobby.host]?.name ?? '?';
@@ -133,6 +135,11 @@ export function Lobby({ gameName, room, seat, lobby, onSend }: LobbyProps) {
         ) : (
           <p className="hint-text">Warten, bis {hostName} das Spiel startet …</p>
         )}
+      </div>
+      <div className="button-row go">
+        <button type="button" className="text-button" onClick={onLeave}>
+          Raum verlassen
+        </button>
       </div>
       {host && lobby.seats.length < lobby.minPlayers ? (
         <p className="hint-text centered">Lade jemanden ein oder setze einen Bot dazu.</p>

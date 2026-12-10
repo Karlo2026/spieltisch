@@ -3,7 +3,7 @@ import type { ServerMessage } from '@spieltisch/protocol';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { serverGames } from './games.ts';
 import { EMPTY_ROOM_MS, Hub, type BotRunner, type Client, type Session } from './hub.ts';
-import { ABSENT_MS } from './room.ts';
+import { ABSENT_MS, REPLACE_AFTER_MS } from './room.ts';
 
 const games = serverGames();
 /** Die Sicht aus einer Nachricht oder einem Bot-Auftrag, als Blanko-Sicht gelesen. */
@@ -232,5 +232,50 @@ describe('Hub', () => {
     advance(1);
     hub.sweep();
     expect(hub.roomCount).toBe(0);
+  });
+});
+
+describe('Hub: Verlassen und Rauswerfen', () => {
+  it('beendet die Verbindung dessen, der geht, und meldet es den anderen', () => {
+    const { anna, ben, send } = twoPlayers();
+    send(anna.session, { type: 'start' });
+    send(ben.session, { type: 'leave' });
+    expect(ben.client.closed).toBe(true);
+    const lobby = last(of(anna.client, 'lobby'));
+    expect(lobby.seats[1]).toMatchObject({ name: 'Ben', bot: true });
+    // Das Schließen danach meldet den Platz nicht noch einmal als offline.
+    ben.session.close();
+    expect(last(of(anna.client, 'lobby')).seats[1]?.bot).toBe(true);
+  });
+
+  it('wirft auf Wunsch des Gastgebers hinaus, mit Hinweis an den Entfernten', () => {
+    const { anna, ben, send } = twoPlayers();
+    send(anna.session, { type: 'start' });
+    send(anna.session, { type: 'kick', seat: 1 });
+    expect(last(of(ben.client, 'error')).text).toBe('Du wurdest vom Gastgeber entfernt.');
+    expect(ben.client.closed).toBe(true);
+    expect(last(of(anna.client, 'lobby')).seats[1]?.bot).toBe(true);
+  });
+
+  it('löscht den Raum, wenn der letzte Mensch geht', () => {
+    const t = testHub();
+    const anna = t.open();
+    t.send(anna.session, { type: 'create', game: 'blanko', name: 'Anna' });
+    t.send(anna.session, { type: 'addBot' });
+    expect(t.hub.roomCount).toBe(1);
+    t.send(anna.session, { type: 'leave' });
+    expect(t.hub.roomCount).toBe(0);
+  });
+
+  it('ersetzt beim Aufräumen einen zu lange Abwesenden durch einen Bot', () => {
+    const { hub, anna, ben, advance, send } = twoPlayers();
+    send(anna.session, { type: 'start' });
+    anna.session.close();
+    advance(REPLACE_AFTER_MS);
+    hub.sweep();
+    // Anna war weg, Ben ist da: Annas Platz gehört jetzt einem Bot, Ben ist Gastgeber.
+    const lobby = last(of(ben.client, 'lobby'));
+    expect(lobby.seats[0]).toMatchObject({ name: 'Anna', bot: true });
+    expect(lobby.host).toBe(1);
   });
 });
